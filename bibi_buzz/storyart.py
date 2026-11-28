@@ -819,14 +819,18 @@ def tortoise(c, x, y, k=1.0, t=0.0, P=None, shell="#4FB05A", hold=None, **_):
 
 # ------------------------------------------------------------------------------------------------ girl
 def girl(c, x, y, k=1.0, t=0.0, P=None, dress="#6CB7FF", hair="#FFC83D", hold=None, hood=None, granny=None, gramps=None,
-         gown=None, prince=None, wings=None, hat_kind=None, hat_color=None, shoe=None, beard=None, boy=None, **_):
+         gown=None, prince=None, wings=None, hat_kind=None, hat_color=None, shoe=None, beard=None, boy=None, tee=None, plain=None,
+         skin=None, jeans="#4A6FA5", **_):
     """A person. dress/hair = colours; hood = red riding hood; granny = a shawl and a bun; gramps = a grandpa's cardigan; gown = a sparkly ball gown
     with glass slippers; prince = a prince's coat, white tights and short hair; wings = fairy wings; hat_kind / hat_color = a hat() on top of the head;
     shoe = the colour of the shoes (a gown wears glass slippers unless the shoes are given); beard = the colour of a long, bushy beard (a dwarf's);
-    boy = a village boy: a simple tunic in that colour with a belt, brown trousers, boots and short hair."""
+    boy = a village boy: a simple tunic in that colour with a belt, brown trousers, boots and short hair; tee = a dad of today: a t-shirt in that
+    colour, jeans, sneakers and short hair; plain = a mum of today: the dress without the apron (a little heart on it); skin = the skin colour."""
     P = P or Pose()
     r = Rig(c, x + P.dx * k, y - P.bob * k + P.lower * k, k, P.face, P.lean, P.sq)
-    skin = "#FFDDBF"
+    skin = skin or "#FFDDBF"
+    if tee:
+        boy = tee
     if wings:                                                                            # fairy wings behind everything
         for s in (-1, 1):
             r.ell(s * 62, -158, 30, 66, wings, INK, 3, ang=s * 24)
@@ -841,9 +845,9 @@ def girl(c, x, y, k=1.0, t=0.0, P=None, dress="#6CB7FF", hair="#FFC83D", hold=No
             r.limb(hip, foot, 20, "#7A5A3A", INK, 2.6)
             r.ell(foot[0] + s * 2, foot[1] + 22, 19, 10, "#3B2A1E", INK, 2.6)
             continue
-        if boy:                                                                          # brown trousers and boots
-            r.limb(hip, foot, 17, "#8A6238", INK, 2.6)
-            r.ell(foot[0] + s * 2, foot[1] + 22, 19, 10, "#4A3020", INK, 2.6)
+        if boy:                                                                          # brown trousers and boots (jeans and white sneakers for a dad)
+            r.limb(hip, foot, 17, jeans if tee else "#8A6238", INK, 2.6)
+            r.ell(foot[0] + s * 2, foot[1] + 22, 19, 10, "#FFFFFF" if tee else "#4A3020", INK, 2.6)
             continue
         if prince:                                                                       # white tights and dark boots
             r.limb(hip, foot, 17, "#F2F2F8", INK, 2.6)
@@ -888,6 +892,11 @@ def girl(c, x, y, k=1.0, t=0.0, P=None, dress="#6CB7FF", hair="#FFC83D", hold=No
             r.dot(0, yy, 4.2, "#FFD21F")
         r.rrect(-42, -86, 42, -76, 3, "#FFD21F", INK, 2.2)
         r.ell(0, -58, 44, 8, darker(dress, 0.1), INK, 2.6)
+    elif tee:                                                                            # a t-shirt over the jeans
+        dress = tee
+        r.poly([(-30, -142), (30, -142), (40, -60), (-40, -60)], dress, INK, 3.2)
+        r.arc(0, -142, 13, 9, 0, 180, darker(dress, 0.2), 2.6)
+        r.ell(0, -60, 40, 7, darker(dress, 0.1), INK, 2.4)
     elif boy:                                                                            # a simple tunic with a belt and a little buckle
         dress = boy
         r.poly([(-28, -142), (28, -142), (44, -62), (-44, -62)], dress, INK, 3.2)
@@ -898,8 +907,12 @@ def girl(c, x, y, k=1.0, t=0.0, P=None, dress="#6CB7FF", hair="#FFC83D", hold=No
     else:
         r.poly([(-28, -140), (28, -140), (60, -52), (-60, -52)], dress, INK, 3.2)       # dress
         r.ell(0, -52, 60, 9, darker(dress, 0.1), INK, 2.6)
-        r.poly([(-22, -138), (22, -138), (36, -66), (-36, -66)], "#FFFFFF", INK, 2.6)   # apron
-        r.rrect(-12, -108, 12, -90, 4, "#FFE3EC", INK, 2)
+        if plain:                                                                        # a mum's dress: a little heart instead of the apron
+            hx, hy = 0, -100
+            r.poly([(hx, hy + 9), (hx - 11, hy - 1), (hx - 8, hy - 8), (hx, hy - 4), (hx + 8, hy - 8), (hx + 11, hy - 1)], "#FFFFFF", INK, 2)
+        else:
+            r.poly([(-22, -138), (22, -138), (36, -66), (-36, -66)], "#FFFFFF", INK, 2.6)   # apron
+            r.rrect(-12, -108, 12, -90, 4, "#FFE3EC", INK, 2)
     hands = f_arms(r, P, 30, -134, 40, 14, skin, hand=skin, sleeve=dress)
     held(r, hold, hands[1])
     for s in (-1, 1):
@@ -962,6 +975,39 @@ def girl(c, x, y, k=1.0, t=0.0, P=None, dress="#6CB7FF", hair="#FFC83D", hold=No
         r.line([(sh - 3, -172), (sh + 3, -172)], "#7A5A3A", 2.6)
     if hat_kind:
         hat(r, hat_kind, -216, hat_color)
+    return r
+
+
+# ------------------------------------------------------------------------------------------------ the baby of the family songs
+def baby(c, x, y, k=1.0, t=0.0, P=None, onesie="#7FD1FF", hair="#8B5A2B", skin="#FFDDBF", hold=None, bib=None, **_):
+    """A toddler: a big round head with one curl on top, big eyes, chubby arms and legs, a onesie with a round diaper bottom (about half
+    as tall as a grown-up at the same k)."""
+    P = P or Pose()
+    r = Rig(c, x + P.dx * k, y - P.bob * k + P.lower * k, k, P.face, P.lean, P.sq)
+    for s in (-1, 1):                                                                    # chubby legs and little socks
+        sw, lift = P.leg(s)
+        hip, foot = (s * 14, -40), (s * 16 + sw * 0.6, -12 - lift)
+        if P.sit:
+            foot = (s * 26, -22)
+        r.limb(hip, foot, 17, onesie, INK, 2.6)
+        r.ell(foot[0] + s * 2, foot[1] + 8, 13, 8, "#FFFFFF", INK, 2.4)
+    r.ell(0, -44, 34, 22, mix(onesie, "#FFFFFF", 0.25), INK, 3)                        # the diaper bottom
+    r.ell(0, -72, 34, 36, onesie, INK, 3.2)                                              # the round tummy in the onesie
+    for yy in (-86, -70, -54):
+        r.dot(0, yy, 3.2, "#FFFFFF")
+    if bib:
+        r.ell(0, -96, 22, 15, bib, INK, 2.4)
+    hands = f_arms(r, P, 26, -96, 28, 15, skin, hand=skin, sleeve=onesie)
+    held(r, hold, hands[1])
+    r.ell(0, -146, 50, 46, skin, INK, 3.2)                                               # the big head
+    for s in (-1, 1):
+        r.ell(s * 49, -144, 9, 12, skin, INK, 2.6)                                       # ears
+    r.ell(0, -188, 14, 11, hair, INK, 2.6)
+    r.arc(6, -200, 9, 10, 180, 450, hair, 5)                                              # the curl on top
+    sh = P.face * 3
+    f_eyes(r, sh, -142, 19, 11, 13.5, P, pupil="#5A3A1E")
+    f_cheeks(r, sh, -124, 31, "#FF9DB0", 10, 0)
+    f_mouth(r, sh, -116, P, 10)
     return r
 
 

@@ -14,6 +14,17 @@ W, H = D.W, D.H
 
 
 # ------------------------------------------------------------------------------------------------ rig
+SHADE = True                     # cel shading on the big round parts of every character (Rig.ell)
+SHADE_MIN = 18                   # (in the character's own units: eyes, noses and buttons stay flat)
+_HEX = __import__("re").compile(r"^#[0-9A-Fa-f]{6}$")
+
+
+def _mix(c1, c2, t):
+    a = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02X%02X%02X" % tuple(int(round(x + (y - x) * t)) for x, y in zip(a, b))
+
+
 class Rig:
     def __init__(self, c, x, y, k=1.0, face=1, lean=0.0, sq=1.0):
         self.c, self.x0, self.y0, self.k, self.face, self.sq = c, x, y, k, face, sq
@@ -35,6 +46,27 @@ class Rig:
             ex, ey = rx * math.cos(th), ry * math.sin(th)
             pts.append(self.P(lx + ex * ca - ey * sa, ly + ex * sa + ey * ca))
         self.c.poly(pts, fill=fill, outline=line, width=ow * self.k if line else 0)
+        if SHADE and line and fill and min(rx, ry) >= SHADE_MIN and _HEX.match(str(fill)):
+            self._shade(lx, ly, rx, ry, a, fill, n)
+
+    def _shade(self, lx, ly, rx, ry, a, fill, n):
+        """Round, lit-from-the-top-left look for a big outlined part (a head, a body, a belly): a darker crescent at the bottom
+        right and a small highlight at the top left (the light stays on the same side of the screen whichever way the character faces)."""
+        ca, sa = math.cos(a), math.sin(a)
+        f = self.face
+        loc = lambda ex, ey: self.P(lx + ex * ca - ey * sa, ly + ex * sa + ey * ca)
+        dark = _mix(fill, "#2A2350", 0.17)                             # (cel shading: one flat darker tone, as in TV cartoons; the canvas has no transparency)
+        out, inn = [], []
+        for i in range(n // 2 + 1):                                     # (the lower half of the part, from the right side round to the left)
+            th = math.radians(-25 + 230 * i / (n // 2))
+            out.append(loc(rx * math.cos(th) * f, ry * math.sin(th)))
+            inn.append(loc((rx * 0.86 * math.cos(th) - rx * 0.12) * f, ry * 0.84 * math.sin(th) - ry * 0.14))
+        self.c.poly(out + inn[::-1], fill=dark)
+        hi = []
+        for i in range(16):
+            th = 2 * math.pi * i / 16
+            hi.append(loc((-rx * 0.38 + rx * 0.26 * math.cos(th)) * f, -ry * 0.46 + ry * 0.17 * math.sin(th)))
+        self.c.poly(hi, fill=_mix(fill, "#FFFFFF", 0.38))
 
     def dot(self, lx, ly, rr, fill):
         self.ell(lx, ly, rr, rr, fill, None, n=18)

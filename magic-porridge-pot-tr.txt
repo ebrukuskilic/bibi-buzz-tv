@@ -1,0 +1,117 @@
+sync problems: none
+duration 324.3s, voice 257.8s
+
+   0.2s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Bibi Buzz masal saatine hoş geldiniz!
+   3.5s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Bugünün masalı... Sihirli Lapa Tenceresi!
+   7.2s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Bir varmış, bir yokmuş. Küçük bir kız, annesiyle birlikte minicik bir evde yaşarmış.
+  14.1s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Çok fakirlermiş ve hiç yiyecekleri yokmuş.
+  17.8s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Karınları guruldamaya başlamış!
+  20.6s  mama  g:tr:Erinome|tr-TR-EmelNeural|-8%|-18Hz Eyvah! Yiyecek hiçbir şeyimiz yok.
+  23.7s  kid   g:tr:Leda|tr-TR-EmelNeural|-2%|+55Hz Merak etme anne! Ben gidip yiyecek bulacağım.
+  27.8s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Küçük kız da büyük, yemyeşil ormana doğru yola çıkmış.
+  32.2s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Yürümüş, yürümüş, ormanın derinliklerine kadar gitmiş.
+  36.3s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Orada iyi kalpli yaşlı bir kadınla karşılaşmış.
+  40.2s  old   g:tr:Gacrux|tr-TR-EmelNeural|-14%|-28Hz Merhaba küçük kız! Neden bu kadar üzgünsün?
+  44.0s  kid   g:tr:Leda|tr-TR-EmelNeural|-2%|+55Hz Annemle ben çok açız, hiç yiyeceğimiz yok.
+  47.0s  old   g:tr:Gacrux|tr-TR-EmelNeural|-14%|-28Hz Üzülme tatlım. Sana özel bir hediyem var.
+  51.1s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Üstünde altın bir yıldız olan küçük, siyah bir tencereymiş.
+  55.8s  old   g:tr:Gacrux|tr-TR-EmelNeural|-14%|-28Hz Bu sihirli bir tencere! Pişir, küçük tencere, pişir, dediğinde lezzetli lapa pişirir.
+  63.4s  old   g:tr:Gacrux|tr-TR-EmelNeural|-14%|-28Hz Dur, küçük tencere, dur, dediğinde de durur.
+  66.8s  old   g:tr:Gacrux|tr-TR-EmelNeural|-14%|-28Hz Benimle birlikte söyle! Pişir, küçük tencere, pişir!
+  74.3s  old   g:tr:Gacrux|tr-TR-EmelNeural|-14%|-28Hz Şimdi söyle: Dur, küçük tencere, dur!
+  80.4s  kid   g:tr:Leda|tr-TR-EmelNeural|-2%|+55Hz Sihirli sözleri asla unutmayacağım!
+  83.4s  old   g:tr:Gacrux|tr-TR-EmelNeural|-14%|-28Hz Harika! Şimdi tencereyi annene götür.
+  88.1s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Kız teşekkür etmiş ve sihirli tenceresiyle eve kadar koşmuş.
+  92.7s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Küçük kız eve koşmuş ve tencereyi annesine göstermiş.
+  97.3s  mama  g:tr:Erinome|tr-TR-EmelNeural|-8%|-18Hz Küçük bir tencere mi? Peki ne işe yarar?
+ 100.8s  kid   g:tr:Leda|tr-TR-EmelNeural|-2%|+55Hz Bak anne! Bu sihirli bir tencere!
+ 104.0s  kid   g:tr:Leda|tr-TR-EmelNeural|-2%|+55Hz Pişir, küçük tencere, pişir!
+ 107.0s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Fokur, fokur, fokur! Küçük tencere pişirmeye başlamış.
+ 111.8s  mama  g:tr:Erinome|tr-TR-EmelNeural|-8%|-18Hz Bak! Tencere sıcacık, tatlı lapayla dolu!
+ 115.3s  kid   g:tr:Leda|tr-TR-EmelNeural|-2%|+55Hz Dur, küçük tencere, dur!
+ 117.9s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Küçük tencere durmuş. Anne ve küçük kız lapayı yemiş, çok da lezzetliymiş!
+ 124.7s  mama  g:tr:Erinome|tr-TR-EmelNeural|-8%|-18Hz Mmm, mmm, mmm! Dünyanın en güzel lapası!
+ 128.6s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz O günden sonra bir daha hiç aç kalmamışlar.
+ 132.1s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Güneşli bir gün, küçük kız oynamaya çıkmış.
+ 137.1s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Anne evde kalmış ve karnı guruldamaya başlamış!
+ 141.2s  mama  g:tr:Erinome|tr-TR-EmelNeural|-8%|-18Hz Çok acıktım! Sihirli tencereyle biraz lapa pişireyim.
+ 145.9s  mama  g:tr:Erinome|tr-TR-EmelNeural|-8%|-18Hz Pişir, küçük tencere, pişir!
+ 149.2s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Fokur, fokur, fokur! Tencere lapayla dolmuş.
+ 152.9s  mama  g:tr:Erinome|tr-TR-EmelNeural|-8%|-18Hz Bu lapa bana yeter. Şimdi bunu nasıl durduracağım?
+ 156.6s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Eyvah! Anne sihirli sözleri unutmuş!
+ 160.1s  mama  g:tr:Erinome|tr-TR-EmelNeural|-8%|-18Hz Sus, küçük tencere, sus!
+ 162.8s  mama  g:tr:Erinome|tr-TR-EmelNeural|-8%|-18Hz Sessiz ol, küçük tencere, sessiz ol!
+ 166.5s  mama  g:tr:Erinome|tr-TR-EmelNeural|-8%|-18Hz Yeter, küçük tencere, yeter!
+ 169.5s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Sihirli sözleri hatırlıyor musun? Anneye yardım etmek için yüksek sesle söyle!
+ 178.2s  mama  g:tr:Erinome|tr-TR-EmelNeural|-8%|-18Hz Eyvah! Lapa tencereden taşıyor!
+ 181.5s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Lapa yerlere dökülmüş, kapıdan dışarı çıkmış ve sokağa akmış!
+ 186.9s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Annenin evinden lapa taşmış ve sokakta akmaya başlamış.
+ 191.3s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Çok geçmeden annenin evinin her yeri lapa olmuş. Bir ev!
+ 196.8s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Sonra yandaki evin her yeri de lapa olmuş. İki ev!
+ 201.2s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Sonra en sondaki evin her yeri de lapa olmuş. Üç ev!
+ 205.9s  gpa   g:tr:Umbriel|tr-TR-AhmetNeural|-12%|-14Hz Aman aman! Bu kadar lapa nereden geliyor?
+ 209.1s  gma   g:tr:Vindemiatrix|tr-TR-EmelNeural|-14%|-36Hz Aman! Lapa karnıma kadar geldi!
+ 212.5s  nei   g:tr:Zephyr|tr-TR-EmelNeural|-2%|+64Hz Mmm! Çok tatlı kokuyor!
+ 215.6s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Bahçede lapa! Yolda lapa! Her yerde lapa, lapa, lapa!
+ 221.7s  gpa   g:tr:Umbriel|tr-TR-AhmetNeural|-12%|-14Hz Biri küçük kızı bulsun, lütfen!
+ 224.1s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Peki küçük kız neredeydi?
+ 226.6s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Tam o sırada küçük kız eve koşarak gelmiş.
+ 230.1s  kid   g:tr:Leda|tr-TR-EmelNeural|-2%|+55Hz Anne! Ne oldu?
+ 232.5s  mama  g:tr:Erinome|tr-TR-EmelNeural|-8%|-18Hz Sihirli sözleri unuttum, tencere de durmuyor!
+ 236.0s  kid   g:tr:Leda|tr-TR-EmelNeural|-2%|+55Hz Merak etme anne. Ben sihirli sözleri hatırlıyorum!
+ 240.1s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Sen de onunla birlikte söyler misin? Hadi hep birlikte söyleyelim!
+ 245.2s  kid   g:tr:Leda|tr-TR-EmelNeural|-2%|+55Hz Dur, küçük tencere, dur!
+ 248.7s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Küçük tencere durmuş. Artık lapa yok! Yaşasın!
+ 253.0s  mama  g:tr:Erinome|tr-TR-EmelNeural|-8%|-18Hz Teşekkür ederim akıllı kızım! Sihirli sözleri bir daha asla unutmayacağım.
+ 258.3s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Peki ya bu kadar lapa?
+ 260.4s  kid   g:tr:Leda|tr-TR-EmelNeural|-2%|+55Hz Hadi arkadaşlarımızla paylaşalım!
+ 263.0s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Küçük kız ve annesi bütün komşularını çağırmış.
+ 267.0s  gpa   g:tr:Umbriel|tr-TR-AhmetNeural|-12%|-14Hz Lapa partisi mi? Ne harika bir fikir!
+ 270.6s  gma   g:tr:Vindemiatrix|tr-TR-EmelNeural|-14%|-36Hz Herkes için kase ve kaşık getireceğim!
+ 273.7s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Hep birlikte yemişler, yemişler, yemişler. Ham, ham, ham!
+ 278.3s  nei   g:tr:Zephyr|tr-TR-EmelNeural|-2%|+64Hz Mmm, mmm, mmm! Lapa çok tatlı!
+ 281.0s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Çok geçmeden bütün lapa bitmiş.
+ 283.9s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Hadi, lapa kaselerini sayalım!
+ 286.6s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Bir! Küçük kız için bir kase.
+ 289.7s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz İki! Anne için bir kase.
+ 293.1s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Üç! Dede için bir kase.
+ 296.2s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Dört! Nine için bir kase.
+ 298.9s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Beş! Küçük komşu için bir kase.
+ 302.2s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Beş kase lapa ve beş mutlu arkadaş!
+ 306.4s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Unutmayın küçükler: her zaman dikkatle dinleyin ve komşularınızla paylaşın.
+ 312.4s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Son. İzlediğiniz için teşekkürler!
+ 316.5s  nar   g:tr:Sulafat|tr-TR-EmelNeural|-6%|+0Hz Masalı sevdiysen, beğen ve abone ol! Bir sonraki masalda görüşürüz. Hoşça kalın!
+
+0:00 Giriş
+0:31 İyi kalpli yaşlı kadın
+1:32 Sihirli lapa
+2:11 Eyvah anne!
+3:06 Her yer lapa!
+3:46 Dur küçük tencere!
+4:22 Lapa partisi
+5:06 Son
+
+{
+ "title": "Sihirli Lapa Tenceresi Masalı | Çocuklar İçin Türkçe Masal | Bibi Buzz TV",
+ "description": "Pişir, küçük tencere, pişir! Sihirli Lapa Tenceresi'nin klasik masalını izleyin: karnı aç küçük bir kıza ormandaki iyi kalpli yaşlı bir kadın sihirli bir tencere verir. Ama anne sihirli sözleri unutunca tencere durmaz! Lapa eve, sokağa, bütün köye taşar. Küçük kız günü kurtarabilecek mi? Dikkatle dinlemeyi ve paylaşmayı anlatan bu masalda evleri ve lapa kaselerini birlikte sayın! Türkçe seslendirmeli, renkli ve sevimli bir çizgi film masal. 2-6 yaş çocuklar için sade ve kısa cümlelerle anlatılır.\n\nAbone ol: https://www.youtube.com/channel/UCfiz1ZdIyjFtTYkzFOUqqWQ?sub_confirmation=1\n\nBölümler\n0:00 Giriş\n0:31 İyi kalpli yaşlı kadın\n1:32 Sihirli lapa\n2:11 Eyvah anne!\n3:06 Her yer lapa!\n3:46 Dur küçük tencere!\n4:22 Lapa partisi\n5:06 Son\n\nBibi Buzz TV'de her gün yeni masallar ve öğretici videolar!\nSeslendirme için metin okuma (TTS) sesleri kullanılmıştır. Tüm çizimler ve müzikler Bibi Buzz TV için hazırlanmıştır.\n\n#masal #çocukmasalları #uykumasalları #türkçemasal #BibiBuzzTV",
+ "tags": [
+  "masal",
+  "çocuk masalları",
+  "uyku masalları",
+  "türkçe masal",
+  "çizgi film masal",
+  "masal dinle",
+  "çocuklar için masal",
+  "Bibi Buzz TV",
+  "çocuk hikayeleri",
+  "bebek masalları",
+  "animasyon masal",
+  "masal saati",
+  "sihirli lapa tenceresi",
+  "sihirli tencere",
+  "sihirli tencere masalı",
+  "tatlı lapa masalı",
+  "paylaşma masalı",
+  "sayı sayma masalı"
+ ]
+}

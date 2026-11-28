@@ -10,6 +10,7 @@ import sys
 
 import bpy
 
+bpy.ops.wm.read_factory_settings(use_empty=True)                # (first: the materials below must live in the empty scene)
 OUT = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "out"
 os.makedirs(OUT, exist_ok=True)
 
@@ -271,7 +272,6 @@ def render(path, w=1280, h=720, samples=48):
     bpy.ops.render.render(write_still=True)
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
 garden()
 lights()
 person(-1.35, "mom", "#FF7FA8", "#5A3420", 1.0)

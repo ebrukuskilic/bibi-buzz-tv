@@ -237,6 +237,8 @@ class Scene:
 
     # ---- authoring
     def actor(self, id, atype, x, y=590, k=1.0, face=1, show=True, **style):
+        if style.pop("child", False) or id in CHILD_IDS or id.startswith("kid"):
+            k *= CHILD_K                                     # (a child stands clearly smaller than the grown-ups: mother, grandma, the woodcutter...)
         self.actors[id] = ActorDef(id, atype, x, y, k, face, show, style)
         return self
 
@@ -424,6 +426,8 @@ class Scene:
 
 
 SPEAKER_ZOOM = 1.32                     # the close-up on a character while it speaks (cam_at)
+CHILD_IDS = {"kid", "red", "child", "boy", "son", "daughter", "hansel", "gretel"}   # children of a tale (or an actor with child=True): drawn at CHILD_K
+CHILD_K = 0.78                          # of the size the scene gives, so a mother or a grandma is clearly bigger than her child
 RUMBLE = __import__("re").compile(r"rumbl|grumbl|gurul|guruld", __import__("re").I)   # (a line about a rumbling tummy gets the sound of it)
 
 

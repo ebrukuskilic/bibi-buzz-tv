@@ -233,6 +233,16 @@ _FEEL_RE = [(re.compile(r"^(?:%s)$" % p, re.I), ipa) for p, ipa in _FEEL]
 _FEEL_EN = {"oːː": "uːː", "hɯmː": "hmː", "ɯːː": "ʌːː"}               # (English: "ooh" is a long u, "hmm" has no vowel)
 
 
+_SAY_TR = [(re.compile(r"\b(?:m{2,}h?|h[ıiu]?m{2,})\b", re.I), "Hımmm")]   # ("Mmm" was read "me me me")
+
+
+def say_tr(text):
+    """The text for a Turkish voice: a sound of feeling written the way the voice says it well ("Mmm, mmm!" -> "Hımmm, hımmm!")."""
+    for rx, w in _SAY_TR:
+        text = rx.sub(lambda m: w if m.group(0)[0].isupper() else w.lower(), text)
+    return text
+
+
 def feelings(text, lang="tr"):
     """{word: IPA} of the sounds of feeling in a text (the words as they are written in it)."""
     out = {}
@@ -247,7 +257,10 @@ def feelings(text, lang="tr"):
 
 def _piece(text, locale, name, speed, key):
     """One request: a piece of text (at most 5000 bytes) -> its clip."""
-    feel = feelings(text, "tr" if locale.startswith("tr") else "en")
+    if locale.startswith("tr"):
+        text, feel = say_tr(text), {}                                 # (Turkish voices take no custom pronunciations: the sound is written the way they say it)
+    else:
+        feel = feelings(text, "en")
     inp = {"text": text}
     if feel:
         inp["customPronunciations"] = {"pronunciations": [{"phrase": w, "phoneticEncoding": "PHONETIC_ENCODING_IPA", "pronunciation": p} for w, p in feel.items()]}

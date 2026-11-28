@@ -1,0 +1,32 @@
+name: lab-3d
+
+# A 3D test (Blender, Cycles on the CPU): tools/blender_family.py draws the family of the family songs. The pictures go to the "lab-3d" branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q blender
+          blender --version | head -1
+      - name: Render
+        run: blender -b -P tools/blender_family.py -- out3d 2>&1 | grep -v "^Fra:" | tail -40
+      - name: Publish on the lab-3d branch
+        run: |
+          cd out3d
+          ls -la
+          git init -q -b lab-3d
+          git config user.name "bibi-bot"
+          git config user.email "bibi-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "3d lab"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" lab-3d

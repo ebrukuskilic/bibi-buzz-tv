@@ -318,7 +318,7 @@ def _norm(item):
 def _tts_key(item):
     """The key of the plain text-to-speech clip (the same clip serves every effect)."""
     text, voice, rate, pitch, _fx = _norm(item)
-    ver = "v3" if cloudtts.is_spec(voice) and cloudtts.feelings(text) else "v2"      # (a Google line with a sound of feeling is made again, with its pronunciation)
+    ver = ("v4" if ":tr:" in voice else "v3") if cloudtts.is_spec(voice) and cloudtts.feelings(text) else "v2"      # (a Google line with a sound of feeling is made again, with its pronunciation)
     return hashlib.sha1(f"{ver}|{voice}|{rate}|{pitch}|{text}".encode()).hexdigest()[:20]
 
 

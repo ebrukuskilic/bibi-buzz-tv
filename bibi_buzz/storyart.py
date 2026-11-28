@@ -978,8 +978,71 @@ def girl(c, x, y, k=1.0, t=0.0, P=None, dress="#6CB7FF", hair="#FFC83D", hold=No
     return r
 
 
+# ------------------------------------------------------------------------------------------------ the family of the family songs: people of today
+def person(c, x, y, k=1.0, t=0.0, P=None, role="mom", top="#FF7FA8", hair="#5A3420", skin="#F9D3B4", legs="#3F5F9A", shoes="#FFFFFF",
+           hold=None, **_):
+    """A person of today, drawn like a person rather than a cartoon creature: real proportions (a grown-up is about 3.4 heads tall at k=1,
+    a child shorter), a neck, small eyes with brows, a nose, smooth hair.  role: mom (long hair, a knee-length dress), dad (short hair,
+    t-shirt and jeans), sis (a girl of about six: a ponytail and a dress), bro (a boy of about six: short hair, t-shirt and shorts)."""
+    P = P or Pose()
+    child = role in ("sis", "bro")
+    r = Rig(c, x + P.dx * k, y - P.bob * k + P.lower * k, k, P.face, P.lean, P.sq)
+    H = 0.74 if child else 1.0                                           # (a child: shorter legs and body, the same size of head nearly)
+    hip_y, sh_y, neck_y = -112 * H, -228 * H, -246 * H
+    head_y = neck_y - 40
+    skirt = role in ("mom", "sis")
+    for s in (-1, 1):                                                    # legs and shoes
+        sw, lift = P.leg(s)
+        hip, foot = (s * 15, hip_y + 8), (s * 16 + sw, -14 - lift)
+        if P.sit:
+            foot = (s * 34, -36)
+        if role == "dad":
+            r.limb(hip, foot, 22, legs, INK, 2.6)
+        elif role == "bro":
+            r.limb(hip, (hip[0], hip[1] + 30), 22, legs, INK, 2.6)
+            r.limb((hip[0], hip[1] + 26), foot, 14, skin, INK, 2.4)
+        else:
+            r.limb(hip, foot, 13, skin, INK, 2.4)
+        r.ell(foot[0] + s * 4, foot[1] + 8, 17, 8, shoes, INK, 2.4)
+    if role == "mom":                                                    # long hair behind the shoulders
+        r.poly([(-44, head_y - 10), (44, head_y - 10), (50, sh_y + 30), (30, sh_y + 44), (-30, sh_y + 44), (-50, sh_y + 30)], hair, INK, 3)
+    if role == "sis":                                                    # a ponytail behind
+        r.ell(40, head_y - 26, 16, 30, hair, INK, 2.8, ang=-30)
+    if skirt:                                                            # the dress: a fitted top and a skirt to the knee
+        r.poly([(-26, sh_y), (26, sh_y), (30, hip_y - 6), (52, hip_y + 52 * H), (-52, hip_y + 52 * H), (-30, hip_y - 6)], top, INK, 3)
+        r.line([(-30, hip_y - 6), (30, hip_y - 6)], darker(top, 0.18), 2.6)
+    else:                                                                # a t-shirt (over jeans or shorts)
+        r.poly([(-30, sh_y), (30, sh_y), (34, hip_y + 10), (-34, hip_y + 10)], top, INK, 3)
+        r.arc(0, sh_y, 11, 9, 0, 180, darker(top, 0.22), 2.6)
+    hands = f_arms(r, P, 30, sh_y + 8, 92 * H, 12, skin, hand=skin, sleeve=top)
+    held(r, hold, hands[1])
+    r.rrect(-9, neck_y - 6, 9, sh_y + 4, 4, skin, INK, 2.4)                # the neck
+    for s in (-1, 1):
+        r.ell(s * 37, head_y + 4, 6, 9, skin, INK, 2.4)                  # ears
+    r.ell(0, head_y, 36, 42, skin, INK, 3)                               # the head (an oval face)
+    if role == "mom":                                                    # a side-swept fringe and long sides
+        r.poly([(-38, head_y + 18), (-40, head_y - 14), (-26, head_y - 38), (0, head_y - 46), (26, head_y - 40), (40, head_y - 16),
+                (40, head_y + 24), (32, head_y - 10), (14, head_y - 26), (-12, head_y - 22), (-30, head_y - 6)], hair, INK, 2.8)
+    elif role == "sis":
+        r.poly([(-37, head_y - 2), (-30, head_y - 34), (0, head_y - 46), (30, head_y - 34), (37, head_y - 2), (26, head_y - 18),
+                (0, head_y - 22), (-26, head_y - 18)], hair, INK, 2.8)
+        r.dot(30, head_y - 30, 7, "#FF5A8A")                              # a hair clip
+    else:                                                                # short, neat hair with a side part
+        r.poly([(-37, head_y + 2), (-36, head_y - 24), (-18, head_y - 42), (8, head_y - 46), (30, head_y - 36), (37, head_y - 14),
+                (37, head_y + 2), (30, head_y - 12), (10, head_y - 24), (-14, head_y - 22), (-30, head_y - 10)], hair, INK, 2.8)
+    sh = P.face * 2.5
+    ey = head_y + 2
+    f_eyes(r, sh, ey, 14, 6.5, 8, P, pupil="#4A2E1A")
+    for s in (-1, 1):                                                    # brows
+        r.arc(sh + s * 14, ey - 14, 8, 4, 200, 340, darker(hair, 0.15), 2.6)
+    r.arc(sh + P.face * 2, ey + 12, 4, 4, 300, 420, darker(skin, 0.3), 2.2)   # the nose
+    f_cheeks(r, sh, ey + 16, 22, "#F7A9A0", 6, 0)
+    f_mouth(r, sh, ey + 26, P, 8)
+    return r
+
+
 # ------------------------------------------------------------------------------------------------ the baby of the family songs
-def baby(c, x, y, k=1.0, t=0.0, P=None, onesie="#7FD1FF", hair="#8B5A2B", skin="#FFDDBF", hold=None, bib=None, **_):
+def baby(c, x, y, k=1.0, t=0.0, P=None, onesie="#7FD1FF", hair="#8B5A2B", skin="#F9D3B4", hold=None, bib=None, **_):
     """A toddler: a big round head with one curl on top, big eyes, chubby arms and legs, a onesie with a round diaper bottom (about half
     as tall as a grown-up at the same k)."""
     P = P or Pose()
@@ -1001,13 +1064,16 @@ def baby(c, x, y, k=1.0, t=0.0, P=None, onesie="#7FD1FF", hair="#8B5A2B", skin="
     held(r, hold, hands[1])
     r.ell(0, -146, 50, 46, skin, INK, 3.2)                                               # the big head
     for s in (-1, 1):
-        r.ell(s * 49, -144, 9, 12, skin, INK, 2.6)                                       # ears
-    r.ell(0, -188, 14, 11, hair, INK, 2.6)
-    r.arc(6, -200, 9, 10, 180, 450, hair, 5)                                              # the curl on top
+        r.ell(s * 49, -144, 6, 9, skin, INK, 2.4)                                        # ears
+    r.poly([(-40, -168), (-30, -186), (-8, -194), (16, -192), (36, -180), (42, -166), (24, -176), (2, -180), (-22, -176)], hair, INK, 2.4)
+    r.arc(6, -200, 7, 8, 180, 450, hair, 4)                                               # the curl on top
     sh = P.face * 3
-    f_eyes(r, sh, -142, 19, 11, 13.5, P, pupil="#5A3A1E")
-    f_cheeks(r, sh, -124, 31, "#FF9DB0", 10, 0)
-    f_mouth(r, sh, -116, P, 10)
+    f_eyes(r, sh, -142, 18, 8.5, 10, P, pupil="#5A3A1E")
+    for s in (-1, 1):
+        r.arc(sh + s * 18, -158, 7, 3, 200, 340, darker(hair, 0.1), 2.2)            # little brows
+    r.arc(sh + P.face * 2, -128, 3.5, 3, 300, 420, darker(skin, 0.3), 2)                  # a tiny nose
+    f_cheeks(r, sh, -124, 30, "#FF9DB0", 9, 0)
+    f_mouth(r, sh, -114, P, 9)
     return r
 
 

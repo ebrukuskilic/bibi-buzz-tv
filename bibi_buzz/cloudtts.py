@@ -209,9 +209,49 @@ def _charge(n):
         _S["calls"] += 1
 
 
+# ------------------------------------------------------------------------------------------------------------------------ sounds of feeling
+# A voice spells a word like "Mmm" or "Aaa" letter by letter ("m, m, m").  These sounds are given to the service with their pronunciation (IPA): one long
+# sound, as people make it when something is yummy (mmm), when they are surprised (aaa, ooo), when they think (hımm), hush (şşş, shh), sleep (zzz) or growl (grr).
+_FEEL = [
+    (r"m{2,}h?", "mːː"),
+    (r"h[ıiu]?m{2,}", "hɯmː"),
+    (r"a{2,}h*|ah{2,}", "aːː"),
+    (r"o{2,}h*|oh{2,}", "oːː"),
+    (r"e{2,}h*|eh{2,}", "eːː"),
+    (r"u{2,}h*|uh{2,}", "uːː"),
+    (r"ı{2,}h*", "ɯːː"),
+    (r"i{3,}h*", "iːː"),
+    (r"(ş|sh){2,}t?|sh+h|ş{2,}", "ʃːː"),
+    (r"z{3,}", "zːː"),
+    (r"gr{2,}|g[ıi]r{2,}", "ɡrːː"),
+    (r"br{2,}", "brːː"),
+    (r"(ha){2,}", None),                                         # (ha ha ha is said well as it is)
+]
+_FEEL_RE = [(re.compile(r"^(?:%s)$" % p, re.I), ipa) for p, ipa in _FEEL]
+
+
+_FEEL_EN = {"oːː": "uːː", "hɯmː": "hmː", "ɯːː": "ʌːː"}               # (English: "ooh" is a long u, "hmm" has no vowel)
+
+
+def feelings(text, lang="tr"):
+    """{word: IPA} of the sounds of feeling in a text (the words as they are written in it)."""
+    out = {}
+    for w in re.findall(r"[^\W\d_]+", text):
+        for rx, ipa in _FEEL_RE:
+            if rx.match(w):
+                if ipa:
+                    out[w] = _FEEL_EN.get(ipa, ipa) if lang == "en" else ipa
+                break
+    return out
+
+
 def _piece(text, locale, name, speed, key):
     """One request: a piece of text (at most 5000 bytes) -> its clip."""
-    body = {"input": {"text": text}, "voice": {"languageCode": locale, "name": name},
+    feel = feelings(text, "tr" if locale.startswith("tr") else "en")
+    inp = {"text": text}
+    if feel:
+        inp["customPronunciations"] = {"pronunciations": [{"phrase": w, "phoneticEncoding": "PHONETIC_ENCODING_IPA", "pronunciation": p} for w, p in feel.items()]}
+    body = {"input": inp, "voice": {"languageCode": locale, "name": name},
             "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": KSR, "speakingRate": round(float(speed), 3)}}
     last = None
     for attempt in range(5):
@@ -230,6 +270,10 @@ def _piece(text, locale, name, speed, key):
             if e.fatal:
                 _kill(str(e))
                 raise
+            if e.code == 400 and "customPronunciations" in body["input"]:    # (a language without custom pronunciations: the text as it is, rather than another voice)
+                del body["input"]["customPronunciations"]
+                last = e
+                continue
             if not e.retry:
                 raise
             last = e

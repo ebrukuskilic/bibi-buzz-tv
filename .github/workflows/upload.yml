@@ -1,0 +1,44 @@
+name: youtube-upload
+
+# Uploads the videos on the "media" branch that are not on the channel yet, with the YouTube Data API (tools/yt_upload.py): right after
+# daily-videos finishes, and again at 20:42 (Istanbul) to catch anything missed.  Needs the secrets YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN.
+on:
+  workflow_run:
+    workflows: ["daily-videos"]
+    types: [completed]
+  schedule:
+    - cron: "42 17 * * *"        # 17:42 UTC = 20:42 in Istanbul
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Only list what would be uploaded: yes or no"
+        default: "no"
+      only:
+        description: "Only these video ids (comma separated; empty = all)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bibi-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Upload
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event.inputs.dry }}" = "yes" ]; then ARGS="--dry"; fi
+          if [ -n "${{ github.event.inputs.only }}" ]; then ARGS="$ARGS --only ${{ github.event.inputs.only }}"; fi
+          python3 tools/yt_upload.py $ARGS

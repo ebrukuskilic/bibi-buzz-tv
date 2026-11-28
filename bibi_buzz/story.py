@@ -404,9 +404,24 @@ class Scene:
             w = ease((ts - t0) / 0.6)
             cx, cy, z = lerp(cx, ax + ox, w), lerp(cy, fcy, w), lerp(z, fz, w)
         z = max(1.0, z + self.drift * ease(ts / max(self.dur, 1.0)))
+        if z < 1.12 and not any(t0 <= ts < t1 for (t0, t1, *_r) in self.follows):  # a character who speaks gets a gentle close-up (unless the scene moves the camera itself),
+            w, sx, sy = 0.0, cx, cy                                                     # so that its mouth, eyes and face can be seen
+            for (v0, v1, who, *_r) in self.speech:
+                if who in (None, "nar") or who not in self.atl or v1 - v0 < 0.8:
+                    continue
+                k = min(clamp((ts - (v0 - 0.35)) / 0.6), clamp(((v1 + 0.45) - ts) / 0.6))
+                if k > w:
+                    st = self.atl[who].state(min(max(ts, v0), v1))
+                    w, sx, sy = k, st[0], st[1] - 90.0
+            if w > 0.0:
+                e = ease(w)
+                cx, cy, z = lerp(cx, sx, e), lerp(cy, sy, e), lerp(z, SPEAKER_ZOOM, e)
         cx = clamp(cx, 640.0 / z, self.world - 640.0 / z)
         cy = clamp(cy, 360.0 / z, 720.0 - 360.0 / z)
         return cx, cy, z
+
+
+SPEAKER_ZOOM = 1.32                     # the close-up on a character while it speaks (cam_at)
 
 
 # ================================================================================================ tale
@@ -731,12 +746,55 @@ def render_frame(tale, t):
     img = draw_scene(tale, si, ts)
     if si + 1 < len(tale.scenes) and ts > sc.dur - XFADE:
         a = ease((ts - (sc.dur - XFADE)) / XFADE)
-        img = Image.blend(img, draw_scene(tale, si + 1, 0.0), a)
+        img = transition(img, draw_scene(tale, si + 1, 0.0), a, TRANSITIONS[(si * 7 + sum(map(ord, tale.id))) % len(TRANSITIONS)])
+    img = finish(img)
     if t < 0.4:
         img = Image.blend(Image.new("RGB", img.size, "white"), img, ease(t / 0.4))
     elif t > tale.duration - 0.8:
         img = Image.blend(img, Image.new("RGB", img.size, "white"), ease((t - (tale.duration - 0.8)) / 0.8))
     return img
+
+
+TRANSITIONS = ("fade", "iris", "wipe", "push", "fade", "iris")      # how one scene gives way to the next (chosen per scene, the same in every render)
+_FINISH = {}
+
+
+def transition(a_img, b_img, u, kind):
+    """The frame between the end of a scene (a_img) and the start of the next (b_img), u = 0..1."""
+    w, h = a_img.size
+    if kind == "push":                                               # the new scene slides in from the right and pushes the old one out
+        dx = int(round(w * u))
+        out = Image.new("RGB", (w, h))
+        out.paste(a_img, (-dx, 0))
+        out.paste(b_img, (w - dx, 0))
+        return out
+    if kind in ("iris", "wipe"):
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        if kind == "iris":                                           # a circle that opens from the middle
+            d = np.hypot(xx - w / 2.0, yy - h / 2.0) / (math.hypot(w, h) / 2.0)
+        else:                                                        # a soft edge that sweeps from left to right
+            d = xx / float(w)
+        m = np.clip((u * 1.15 - d) / 0.15, 0.0, 1.0)
+        mask = Image.fromarray((m * 255).astype(np.uint8), "L")
+        return Image.composite(b_img, a_img, mask)
+    return Image.blend(a_img, b_img, u)
+
+
+def finish(img):
+    """The look of a painted picture over every frame: a soft paper texture and a gentle vignette (the same for every frame, so it costs the video no bits)."""
+    key = img.size
+    if key not in _FINISH:
+        w, h = key
+        rng = np.random.default_rng(7)
+        small = rng.normal(0.0, 1.0, (h // 6 + 1, w // 6 + 1)).astype(np.float32)
+        tex = np.array(Image.fromarray(((small * 18) + 128).clip(0, 255).astype(np.uint8), "L").resize((w, h), Image.BICUBIC), dtype=np.float32)
+        tex = 1.0 + (tex - 128.0) / 128.0 * 0.035                   # +-3.5 %: a grain you feel more than see
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        r = np.hypot((xx - w / 2.0) / (w / 2.0), (yy - h / 2.0) / (h / 2.0))
+        vig = 1.0 - 0.14 * np.clip(r - 0.55, 0.0, 1.0) ** 1.6       # the corners about 10 % darker
+        _FINISH[key] = (tex * vig)[:, :, None]
+    arr = np.asarray(img, dtype=np.float32) * _FINISH[key]
+    return Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGB")
 
 
 # ================================================================================================ preparing / rendering

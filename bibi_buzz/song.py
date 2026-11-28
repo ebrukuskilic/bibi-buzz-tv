@@ -35,13 +35,13 @@ SING_VOICE = {"en": ("en-US-AnaNeural", "-10%", "+0Hz"), "tr": ("tr-TR-EmelNeura
 # beat (dt, jit: seconds), a few cents flat or sharp (cents), and with her own random numbers (seed).  The first singer leads (the words light up on her time); gain is
 # the loudness of a singer, the sum is brought back to the loudness of the leading voice alone.  The pitch settings are the voice's own (native) melody:
 # '+58Hz' = 1.39 times higher.  A singer whose voice is not available is dropped (the others sing on).
-SING_LAYERS = {
-    "en": [dict(v=("en-US-AnaNeural", "-10%", "+0Hz"), gain=1.0, dt=0.0, jit=0.005, cents=0.0, vib=1.0, seed=11),
-           dict(v=("en-GB-MaisieNeural", "-10%", "+0Hz"), gain=0.62, dt=0.012, jit=0.014, cents=8.0, vib=0.9, seed=23),
-           dict(v=("en-US-AvaMultilingualNeural", "-12%", "+58Hz"), gain=0.48, dt=-0.010, jit=0.016, cents=-7.0, vib=1.1, seed=37)],
-    "tr": [dict(v=("tr-TR-EmelNeural", "-10%", "+0Hz"), gain=1.0, dt=0.0, jit=0.005, cents=0.0, vib=1.0, seed=11),
-           dict(v=("tr-TR-EmelNeural", "-10%", "+30Hz"), gain=0.62, dt=0.012, jit=0.014, cents=8.0, vib=0.9, seed=23),
-           dict(v=("tr-TR-EmelNeural", "-10%", "-16Hz"), gain=0.48, dt=-0.010, jit=0.016, cents=-7.0, vib=1.1, seed=37)],
+SING_LAYERS = {                                                              # the choir: Google's Chirp 3 HD voices (cloudtts.py) sing the words, tuned to the notes;
+    "en": [dict(v=("g:en:Leda|en-US-AnaNeural|-10%|+0Hz", "-10%", "+0Hz"), gain=1.0, dt=0.0, jit=0.005, cents=0.0, vib=1.0, seed=11),      # the Edge voice after the bars
+           dict(v=("g:en:Zephyr|en-GB-MaisieNeural|-10%|+0Hz", "-10%", "+0Hz"), gain=0.62, dt=0.012, jit=0.014, cents=8.0, vib=0.9, seed=23),  # sings a line Google cannot make
+           dict(v=("g:en:Autonoe|en-US-AvaMultilingualNeural|-12%|+58Hz", "-12%", "+30Hz"), gain=0.48, dt=-0.010, jit=0.016, cents=-7.0, vib=1.1, seed=37)],
+    "tr": [dict(v=("g:tr:Leda|tr-TR-EmelNeural|-10%|+0Hz", "-10%", "+0Hz"), gain=1.0, dt=0.0, jit=0.005, cents=0.0, vib=1.0, seed=11),
+           dict(v=("g:tr:Zephyr|tr-TR-EmelNeural|-10%|+30Hz", "-10%", "+0Hz"), gain=0.62, dt=0.012, jit=0.014, cents=8.0, vib=0.9, seed=23),
+           dict(v=("g:tr:Autonoe|tr-TR-EmelNeural|-10%|-16Hz", "-10%", "+30Hz"), gain=0.48, dt=-0.010, jit=0.016, cents=-7.0, vib=1.1, seed=37)],
 }
 SING_HUMAN = True                                                            # False: the old flat singer (one voice, nothing random)
 SFX_ALLOWED = ("pop", "ding", "tada", "cheer", "fanfare", "sparkle")       # the picture's sound effects that a song keeps (not the boing of every hop)

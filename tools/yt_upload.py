@@ -38,7 +38,7 @@ RULES = [
     ("Long Videos for Kids", lambda t: re.search(r"Compilation|Minutes of Learning", t)),
     ("Fairy Tales & Bedtime Stories", lambda t: re.search(r"Fairy Tale Story|Bedtime Story", t)),
     ("Türkçe Masallar", lambda t: "Türkçe Masal" in t),
-    ("Çocuk Şarkıları", lambda t: "Çocuk Şarkısı" in t),
+    ("Çocuk Şarkıları", lambda t: "Çocuk Şarkı" in t),
     ("Kids Songs & Nursery Rhymes", lambda t: re.search(r"Kids Song|Nursery Rhyme", t)),
     ("ABC Alphabet", lambda t: lesson(t) and re.search(r"ABC|Alphabet", t)),
     ("Numbers, Colors & Shapes", lambda t: lesson(t) and re.search(r"Count|Number|Color|Shape", t)),

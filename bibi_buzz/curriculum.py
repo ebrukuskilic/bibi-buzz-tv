@@ -1,6 +1,7 @@
 """What gets made every day: 5 long lessons + 5 Shorts, each from a rotating queue (deterministic per day)."""
 import datetime
 import random
+import re
 import string
 
 from . import lessons as LS
@@ -276,11 +277,43 @@ def metadata(lesson, chapters_text=""):
     lines.append(tags_line)
     desc = "\n".join(lines).replace("<", "").replace(">", "")
     seen, tags, total = set(), [], 0
-    for t in lesson.tags:
+    kind = "song" if song else "tale" if tale else "short" if short else "lesson"
+    for t in list(SEO_TAGS[("tr" if turkish else "en", kind)]) + list(lesson.tags):
         t = t.strip()
         if t and t.lower() not in seen and total + len(t) + 1 <= 450:
             seen.add(t.lower())
             tags.append(t)
             total += len(t) + 1
-    title = lesson.title.replace("<", "").replace(">", "")
+    title = seo_title(lesson.title, "tr" if turkish else "en", kind).replace("<", "").replace(">", "")
     return dict(title=title[:100], description=desc[:4900], tags=tags)
+
+
+# the words families type into YouTube most for this kind of video (first in the tags; the title's middle part says them too)
+SEO_TAGS = {
+    ("en", "tale"): ["bedtime stories for kids", "fairy tales", "stories for kids", "cartoon for kids", "kids stories in english", "story time"],
+    ("en", "song"): ["nursery rhymes", "kids songs", "baby songs", "nursery rhymes and kids songs", "songs for kids", "toddler songs"],
+    ("en", "lesson"): ["learning videos for toddlers", "kids learning videos", "preschool learning", "learn english for kids", "educational videos for kids"],
+    ("en", "short"): ["kids learning", "toddler learning", "shorts for kids", "learn english for kids"],
+    ("tr", "tale"): ["masal dinle", "uyku masalları", "türkçe masallar", "çizgi film", "çocuk masalları", "masallar"],
+    ("tr", "song"): ["çocuk şarkıları", "bebek şarkıları", "eğlenceli çocuk şarkıları", "çizgi film şarkıları", "okul öncesi şarkılar"],
+    ("tr", "lesson"): ["eğitici çizgi film", "okul öncesi eğitim", "çocuklar için ingilizce"],
+    ("tr", "short"): ["eğitici çizgi film", "çocuk videoları"],
+}
+_SEO_MID = [                                                    # (the middle of the title -> the searched words; the playlists still find "Fairy Tale Story", "Türkçe Masal", "Nursery Rhyme", "Çocuk Şarkı")
+    ("Fairy Tale Story for Kids", "Bedtime Stories for Kids | Fairy Tale Story"),
+    ("Çocuklar İçin Türkçe Masal", "Türkçe Masal Dinle | Uyku Masalları | Çizgi Film"),
+    ("Kids Song & Nursery Rhyme", "Nursery Rhymes & Kids Songs"),
+    ("Çocuk Şarkısı", "Çocuk Şarkıları | Bebek Şarkıları"),
+]
+
+
+def seo_title(title, lang="en", kind="lesson"):
+    """The title with the words families search for most in its middle part (at most 100 characters: the brand at the end goes first,
+    then the extra words)."""
+    for a, b in _SEO_MID:
+        if a in title:
+            new = title.replace(a, b)
+            if len(new) > 100:
+                new = re.sub(r"\s*\|\s*Bibi Buzz( TV)?$", "", new)
+            return new if len(new) <= 100 else title
+    return title

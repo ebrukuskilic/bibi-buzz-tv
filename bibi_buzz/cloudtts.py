@@ -233,14 +233,15 @@ _FEEL_RE = [(re.compile(r"^(?:%s)$" % p, re.I), ipa) for p, ipa in _FEEL]
 _FEEL_EN = {"oːː": "uːː", "hɯmː": "hmː", "ɯːː": "ʌːː"}               # (English: "ooh" is a long u, "hmm" has no vowel)
 
 
-_SAY_TR = [(re.compile(r"\b(?:m{2,}h?|h[ıiu]?m{2,})\b", re.I), "Hımmm")]   # ("Mmm" was read "me me me")
+_HUM = r"(?:m{2,}h?|h[ıiu]?m{2,})"
+_SAY_TR = [(re.compile(r"\b%s(?:[,\s]+%s)*\b" % (_HUM, _HUM), re.I), "Hımmmmmm")]   # ("Mmm, mmm, mmm" was read "me me me": ONE long hum)
 
 
 def say_tr(text):
-    """The text for a Turkish voice: a sound of feeling written the way the voice says it well ("Mmm, mmm!" -> "Hımmm, hımmm!")."""
+    """The text for a Turkish voice: a sound of feeling written the way the voice says it well ("Mmm, mmm, mmm!" -> "Hımmmmmm...!")."""
     for rx, w in _SAY_TR:
         text = rx.sub(lambda m: w if m.group(0)[0].isupper() else w.lower(), text)
-    return text
+    return re.sub(r"(?i)(hımmmmmm)(?=\s|$)", r"\1...", text)               # (a hum with no mark after it is held a little longer)
 
 
 def feelings(text, lang="tr"):

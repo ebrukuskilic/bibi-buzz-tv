@@ -272,6 +272,8 @@ class Scene:
                 b.v0, b.v1 = b.t0 + b.lead, b.t0 + b.lead + vd
                 base_end = b.v1 + b.tail
                 self.speech.append((b.v0, b.v1, b.who, b.key, b.text))
+                if RUMBLE.search(b.text):                                # a tummy that rumbles is heard, not only told
+                    self.sfx.append((b.v1 - 0.2, "rumble", 0.85))
             else:
                 b.v0 = b.v1 = b.t0
                 base_end = b.t0 + b.dur
@@ -422,6 +424,7 @@ class Scene:
 
 
 SPEAKER_ZOOM = 1.32                     # the close-up on a character while it speaks (cam_at)
+RUMBLE = __import__("re").compile(r"rumbl|grumbl|gurul|guruld", __import__("re").I)   # (a line about a rumbling tummy gets the sound of it)
 
 
 # ================================================================================================ tale

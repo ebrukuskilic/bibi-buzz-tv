@@ -334,8 +334,8 @@ def f_mouth(r, x, y, P, w=15.0, color=INK, teeth=False):
             r.ell(x, y + w * 0.55, w * 0.5, w * 0.28, "#FF8FA3", None)
     elif m == "open":
         a = 0.35 if amp is None else clamp(amp)
-        ry = (3 + 12 * a)
-        r.ell(x, y + ry * 0.55, w * 0.85, ry, "#B8283C", color, 2.6)
+        ry = (3 + 16 * a)                                    # (a talking mouth opens wide enough to be seen in a whole scene)
+        r.ell(x, y + ry * 0.55, w * (0.8 + 0.2 * a), ry, "#B8283C", color, 2.6)
         r.ell(x, y + ry * 1.15, w * 0.5, ry * 0.42, "#FF8FA3", None)
     elif m == "wow":
         r.ell(x, y + 5, w * 0.5, w * 0.7, "#B8283C", color, 2.6)

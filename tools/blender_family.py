@@ -115,7 +115,7 @@ def arc_pts(cx, cy, cz, rx, rz, a0, a1, n=9):
              cz + rz * math.sin(math.radians(a0 + (a1 - a0) * i / (n - 1)))) for i in range(n)]
 
 
-SKIN = mat("#F7BC98", 0.45)
+SKIN = mat("#F4B396", 0.45, sss=0.04)
 INK = mat("#2B1B14", 0.3)
 WHITE = mat("#FFFFFF", 0.25, spec=0.15)
 SHINE = mat("#FFFFFF", 0.0, emit=4.0)
@@ -124,7 +124,7 @@ LIP = mat("#D9475F", 0.35)
 TONGUE = mat("#FF7F8F", 0.4)
 
 
-def head(cx, cz, R, iris="#6B4325", lashes=False, brow="#3B2A1E"):
+def head(cx, cz, R, iris="#6B4325", lashes=False, brow="#3B2A1E", lip="#D7616F"):
     """A big round head with chubby cheeks, low-set glossy eyes, eyelids, brows, a button nose, rosy cheeks and a happy open smile.
     The face looks toward -y (the camera)."""
     ball((cx, 0, cz), R, SKIN, scale=(1.0, 0.96, 0.98))
@@ -141,16 +141,21 @@ def head(cx, cz, R, iris="#6B4325", lashes=False, brow="#3B2A1E"):
         ball((ex - er * 0.22, ey - er * 0.78, ez - er * 0.3), er * 0.09, SHINE)
         ball((ex, ey + er * 0.08, ez + er * 0.3), er * 1.08, SKIN, scale=(0.98, 0.6, 0.55))   # an upper eyelid over the top of the eye
         if lashes:
-            for a in (35, 20):
+            for a in (40, 22, 5):                                    # three short lashes at the outer corner of the eye, on its rim
                 ang = math.radians(a)
-                bx, bz = ex + s * er * 0.9 * math.cos(ang), ez + er * 0.98 + er * 0.32 * math.sin(ang)
-                curve([(bx, ey - er * 0.55, bz), (bx + s * er * 0.22, ey - er * 0.6, bz + er * 0.18)], er * 0.05, INK)
+                bx, bz = ex + s * er * 0.84 * math.cos(ang), ez + er * 0.3 + er * 0.32 * math.sin(ang)
+                curve([(bx, ey - er * 0.62, bz), (bx + s * er * 0.2, ey - er * 0.66, bz + er * 0.1)], er * 0.045, INK)
         curve(arc_pts(ex, ey - er * 0.45, ez + er * 1.45, er * 0.8, er * 0.18, 160, 20, 7), er * 0.09, mat(brow, 0.5))   # brows
         ball((cx + s * R * 0.56, -R * 0.74, cz - R * 0.3), R * 0.16, CHEEK, scale=(1.3, 0.12, 0.7))
     ball((cx, -R * 0.98, cz - R * 0.22), R * 0.1, SKIN, scale=(1.2, 1, 0.9))       # a button nose
-    ball((cx, -R * 0.86, cz - R * 0.5), R * 0.17, mat("#7A2233", 0.5), scale=(1, 0.35, 0.6))   # an open happy smile
-    ball((cx, -R * 0.9, cz - R * 0.55), R * 0.08, TONGUE, scale=(1.3, 0.5, 0.6))
-    curve(arc_pts(cx, -R * 0.9, cz - R * 0.42, R * 0.2, R * 0.13, 190, 350, 11), R * 0.025, LIP)
+    lm = mat(lip, 0.3, spec=0.45, coat=0.4)                          # a smiling mouth with real lips
+    ball((cx, -R * 0.84, cz - R * 0.51), R * 0.13, mat("#7A2233", 0.5), scale=(1, 0.3, 0.42))
+    ball((cx, -R * 0.86, cz - R * 0.55), R * 0.06, TONGUE, scale=(1.4, 0.45, 0.5))
+    my, mz = -R * 0.87, cz - R * 0.47
+    curve([(cx - R * 0.19, my + R * 0.03, mz + R * 0.02), (cx - R * 0.09, my, mz + R * 0.045), (cx, my - R * 0.005, mz + R * 0.025),
+           (cx + R * 0.09, my, mz + R * 0.045), (cx + R * 0.19, my + R * 0.03, mz + R * 0.02)], R * 0.032, lm)   # the upper lip with its little bow
+    curve([(cx - R * 0.19, my + R * 0.03, mz + R * 0.02), (cx - R * 0.11, my - R * 0.01, mz - R * 0.08), (cx, my - R * 0.02, mz - R * 0.115),
+           (cx + R * 0.11, my - R * 0.01, mz - R * 0.08), (cx + R * 0.19, my + R * 0.03, mz + R * 0.02)], R * 0.048, lm)   # the fuller lower lip
 
 
 def body(cx, kind, color, h, skin_legs=True, legs_color=None, shoes="#FFFFFF"):
@@ -218,7 +223,7 @@ def mom(cx):
     h = 1.25
     body(cx, "dress", "#FF6F9C", h)
     R = 0.36
-    head(cx, h + R * 0.92, R, lashes=True, brow="#4A2A18", iris="#7A4A28")
+    head(cx, h + R * 0.92, R, lashes=True, brow="#4A2A18", iris="#7A4A28", lip="#E0507A")
     hair_mom(cx, h + R * 0.92, R, "#6B3A1E")
 
 
@@ -226,7 +231,7 @@ def dad(cx):
     h = 1.38
     body(cx, "tee", "#3DAE72", h, skin_legs=False, legs_color="#3E5F99", shoes="#F4F4F4")
     R = 0.37
-    head(cx, h + R * 0.92, R, brow="#2E1F14")
+    head(cx, h + R * 0.92, R, brow="#2E1F14", lip="#C9707A")
     hair_dad(cx, h + R * 0.92, R, "#2E1F14")
 
 
@@ -234,7 +239,7 @@ def sis(cx):
     h = 0.78
     body(cx, "dress", "#FFC53A", h, shoes="#FF6F9C")
     R = 0.34
-    head(cx, h + R * 0.9, R, lashes=True, iris="#5A3A20")
+    head(cx, h + R * 0.9, R, lashes=True, iris="#5A3A20", lip="#EA6A8A")
     hair_sis(cx, h + R * 0.9, R, "#7A4422")
 
 
@@ -252,7 +257,7 @@ def baby(cx):
         ball((cx, -h * 0.31, h * zz), h * 0.04, mat("#FFFFFF", 0.3))
     R = 0.36
     hz = h * 0.82 + R * 0.92
-    head(cx, hz, R, iris="#5A3A20", brow="#8B5A2B")
+    head(cx, hz, R, iris="#5A3A20", brow="#8B5A2B", lip="#F08A96")
     hm = mat("#8B5A2B", 0.5)
     ball((cx, R * 0.1, hz + R * 0.62), R * 0.62, hm, scale=(1.15, 1.0, 0.42))       # a little soft hair on top
     curve([(cx + R * 0.05, -R * 0.35, hz + R * 0.88), (cx + R * 0.2, -R * 0.45, hz + R * 1.12), (cx + R * 0.02, -R * 0.5, hz + R * 1.22),
@@ -284,7 +289,7 @@ def lights():
     bpy.ops.object.light_add(type="SUN", location=(4, -6, 8))
     sun = bpy.context.object
     sun.data.energy = 3.8
-    sun.data.color = (1.0, 0.96, 0.88)
+    sun.data.color = (1.0, 0.97, 0.95)
     sun.data.angle = math.radians(18)
     sun.rotation_euler = (math.radians(48), math.radians(12), math.radians(28))
     bpy.ops.object.light_add(type="AREA", location=(-2.5, -5, 3.2))

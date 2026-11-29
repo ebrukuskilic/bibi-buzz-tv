@@ -38,7 +38,7 @@ def mat(color, rough=0.8):
 
 def import_fbx(path):
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.fbx(filepath=path, automatic_bone_orientation=False)
+    bpy.ops.import_scene.fbx(filepath=path)
     return [o for o in bpy.data.objects if o not in before]
 
 
@@ -78,6 +78,9 @@ def place(role, height, x, action, frame, acts, baby=False):
     if arm and action in acts:
         arm.animation_data_create()
         arm.animation_data.action = acts[action]
+        slots = getattr(acts[action], "slots", None)                 # (Blender 4.4+: an action plays through one of its slots)
+        if slots and not arm.animation_data.action_slot:
+            arm.animation_data.action_slot = slots[0]
     bpy.context.scene.frame_set(frame)
     bpy.context.view_layer.update()
     lo, hi = bbox_height(objs)

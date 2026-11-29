@@ -115,7 +115,7 @@ def arc_pts(cx, cy, cz, rx, rz, a0, a1, n=9):
              cz + rz * math.sin(math.radians(a0 + (a1 - a0) * i / (n - 1)))) for i in range(n)]
 
 
-SKIN = mat("#FFCFAE", 0.5, sss=0.06)
+SKIN = mat("#FFC9A8", 0.45)
 INK = mat("#2B1B14", 0.3)
 WHITE = mat("#FFFFFF", 0.25, spec=0.15)
 SHINE = mat("#FFFFFF", 0.0, emit=4.0)
@@ -131,7 +131,7 @@ def head(cx, cz, R, iris="#6B4325", lashes=False, brow="#3B2A1E"):
     for s in (-1, 1):
         ball((cx + s * R * 0.42, -R * 0.42, cz - R * 0.34), R * 0.42, SKIN)          # chubby cheeks
         ball((cx + s * R * 0.97, 0.0, cz - R * 0.02), R * 0.17, SKIN, scale=(0.55, 0.8, 1.0))   # ears
-    irm = mat(iris, 0.12, spec=0.5, coat=1.0)
+    irm = mat(iris, 0.12, spec=0.35, coat=1.0)
     for s in (-1, 1):
         ex, ez, ey = cx + s * R * 0.36, cz - R * 0.04, -R * 0.84
         er = R * 0.25
@@ -147,7 +147,7 @@ def head(cx, cz, R, iris="#6B4325", lashes=False, brow="#3B2A1E"):
                 ang = math.radians(a)
                 bx, bz = ex + s * er * 0.9 * math.cos(ang), ez + er * 0.98 + er * 0.32 * math.sin(ang)
                 curve([(bx, ey - er * 0.55, bz), (bx + s * er * 0.22, ey - er * 0.6, bz + er * 0.18)], er * 0.05, INK)
-        curve(arc_pts(ex, ey - er * 0.4, ez + er * 1.75, er * 0.8, er * 0.18, 160, 20, 7), er * 0.09, mat(brow, 0.5))   # brows
+        curve(arc_pts(ex, ey - er * 0.45, ez + er * 1.45, er * 0.8, er * 0.18, 160, 20, 7), er * 0.09, mat(brow, 0.5))   # brows
         ball((cx + s * R * 0.55, -R * 0.8, cz - R * 0.36), R * 0.13, CHEEK, scale=(1.2, 0.3, 0.75))
     ball((cx, -R * 0.98, cz - R * 0.22), R * 0.1, SKIN, scale=(1.2, 1, 0.9))       # a button nose
     ball((cx, -R * 0.86, cz - R * 0.5), R * 0.17, mat("#7A2233", 0.5), scale=(1, 0.35, 0.6))   # an open happy smile
@@ -185,9 +185,9 @@ def body(cx, kind, color, h, skin_legs=True, legs_color=None, shoes="#FFFFFF"):
 
 def hair_mom(cx, cz, R, c):
     hm = mat(c, 0.42, spec=0.35, coat=0.3)
-    ball((cx, R * 0.08, cz + R * 0.1), R * 1.08, hm, scale=(1.04, 1.0, 1.0))
-    ball((cx - R * 0.35, -R * 0.62, cz + R * 0.6), R * 0.55, hm, scale=(1.35, 0.55, 0.55), rot=(0, 0.45, 0))   # side-swept bangs
-    ball((cx + R * 0.45, -R * 0.5, cz + R * 0.66), R * 0.38, hm, scale=(1.2, 0.55, 0.5), rot=(0, -0.5, 0))
+    ball((cx, R * 0.32, cz + R * 0.16), R * 1.06, hm, scale=(1.04, 0.92, 1.0))
+    ball((cx - R * 0.3, -R * 0.55, cz + R * 0.8), R * 0.42, hm, scale=(1.4, 0.55, 0.45), rot=(0, 0.4, 0))   # side-swept bangs above the brows
+    ball((cx + R * 0.42, -R * 0.45, cz + R * 0.82), R * 0.3, hm, scale=(1.2, 0.55, 0.45), rot=(0, -0.45, 0))
     for s in (-1, 1):                                                                # long hair falling over the shoulders
         limb((cx + s * R * 0.9, R * 0.05, cz + R * 0.1), (cx + s * R * 0.95, R * 0.05, cz - R * 1.45), R * 0.3, R * 0.24, hm)
     ball((cx, R * 0.35, cz - R * 0.8), R * 0.85, hm, scale=(1.05, 0.6, 1.1))
@@ -195,16 +195,16 @@ def hair_mom(cx, cz, R, c):
 
 def hair_dad(cx, cz, R, c):
     hm = mat(c, 0.5, spec=0.3)
-    ball((cx, R * 0.1, cz + R * 0.2), R * 1.04, hm, scale=(1.02, 1.0, 0.86))
-    ball((cx + R * 0.15, -R * 0.55, cz + R * 0.7), R * 0.45, hm, scale=(1.5, 0.7, 0.55), rot=(0, -0.25, 0))   # a soft quiff
+    ball((cx, R * 0.3, cz + R * 0.26), R * 1.02, hm, scale=(1.02, 0.92, 0.84))
+    ball((cx + R * 0.15, -R * 0.5, cz + R * 0.8), R * 0.45, hm, scale=(1.5, 0.7, 0.55), rot=(0, -0.25, 0))   # a soft quiff
     for s in (-1, 1):
         ball((cx + s * R * 0.92, -R * 0.1, cz + R * 0.12), R * 0.18, hm, scale=(0.5, 0.9, 1.3))   # sideburns
 
 
 def hair_sis(cx, cz, R, c):
     hm = mat(c, 0.42, spec=0.35, coat=0.3)
-    ball((cx, R * 0.06, cz + R * 0.12), R * 1.07, hm, scale=(1.04, 1.0, 0.98))
-    ball((cx, -R * 0.62, cz + R * 0.62), R * 0.5, hm, scale=(1.55, 0.5, 0.42))    # a straight fringe
+    ball((cx, R * 0.32, cz + R * 0.16), R * 1.05, hm, scale=(1.04, 0.92, 0.98))
+    ball((cx, -R * 0.55, cz + R * 0.8), R * 0.42, hm, scale=(1.6, 0.5, 0.36))    # a straight fringe
     for s in (-1, 1):                                                                # two pigtails with pink ties
         ball((cx + s * R * 1.2, R * 0.1, cz + R * 0.15), R * 0.38, hm, scale=(0.9, 0.9, 1.25))
         ball((cx + s * R * 0.98, R * 0.05, cz + R * 0.35), R * 0.13, mat("#FF5A8A", 0.3))
@@ -214,7 +214,7 @@ def mom(cx):
     h = 1.25
     body(cx, "dress", "#FF6F9C", h)
     R = 0.36
-    head(cx, h + R * 0.92, R, lashes=True, brow="#4A2A18")
+    head(cx, h + R * 0.92, R, lashes=True, brow="#4A2A18", iris="#7A4A28")
     hair_mom(cx, h + R * 0.92, R, "#6B3A1E")
 
 
@@ -257,7 +257,7 @@ def baby(cx):
 
 def garden():
     bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0))
-    bpy.context.object.data.materials.append(mat("#86D45E", 0.9))
+    bpy.context.object.data.materials.append(mat("#93D872", 0.9))
     for (gx, gy, r, c) in ((-5.0, 7, 1.8, "#62C24F"), (5.2, 8, 2.2, "#55B947"), (-1.8, 11, 2.8, "#6BC954"), (2.6, 12, 3.2, "#5CBF4C")):
         ball((gx, gy, r * 1.3), r, mat(c, 0.85), scale=(1, 1, 0.9))
     for i, c in enumerate(("#FF6B8B", "#FFD21F", "#FF8C42", "#B07CFF", "#FF6B8B", "#FFD21F", "#FF8C42")):
@@ -272,20 +272,20 @@ def garden():
     w = bpy.data.worlds.new("w")
     bpy.context.scene.world = w
     w.use_nodes = True
-    w.node_tree.nodes["Background"].inputs[0].default_value = hexc("#BFE6FF")
-    w.node_tree.nodes["Background"].inputs[1].default_value = 1.1
+    w.node_tree.nodes["Background"].inputs[0].default_value = hexc("#DDF1FF")
+    w.node_tree.nodes["Background"].inputs[1].default_value = 1.35
 
 
 def lights():
     bpy.ops.object.light_add(type="SUN", location=(4, -6, 8))
     sun = bpy.context.object
-    sun.data.energy = 3.6
+    sun.data.energy = 4.6
     sun.data.color = (1.0, 0.96, 0.88)
     sun.data.angle = math.radians(18)
     sun.rotation_euler = (math.radians(48), math.radians(12), math.radians(28))
     bpy.ops.object.light_add(type="AREA", location=(-2.5, -5, 3.2))
     fill = bpy.context.object
-    fill.data.energy = 500
+    fill.data.energy = 750
     fill.data.size = 6
     fill.rotation_euler = (math.radians(68), 0, math.radians(-26))
     bpy.ops.object.light_add(type="AREA", location=(0, 4, 4))

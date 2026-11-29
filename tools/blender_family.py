@@ -1,9 +1,10 @@
-"""The family of the family songs in 3D (Blender, Cycles on the CPU): Mom, Dad, big sister Ela and baby Momo, soft and round like the
-3D nursery-rhyme cartoons (big shiny eyes, smooth skin, soft light).  Run by .github/workflows/lab-3d.yml:
+"""The family of the family songs in 3D (Blender, Cycles on the CPU): Mom, Dad, big sister Ela and baby Momo, made like the characters
+of 3D nursery-rhyme cartoons: big round heads, chubby cheeks, big glossy eyes set low on the face, soft bean-shaped bodies, short
+chubby arms with round hands, sculpted hair.  Run by .github/workflows/lab-3d.yml:
 
   blender -b -P tools/blender_family.py -- out_dir
 
-Writes out_dir/family-3d.png (the four of them in a sunny garden) and out_dir/momo-3d.png (a close-up of the baby)."""
+Writes out_dir/family-3d.png (the four of them in a sunny garden) and out_dir/momo-3d.png (a closer look at Ela and baby Momo)."""
 import math
 import os
 import sys
@@ -25,11 +26,11 @@ def hexc(h, a=1.0):
 _MATS = {}
 
 
-def mat(name, color, rough=0.5, sss=0.0, emit=0.0, spec=0.3):
-    key = (name, color, rough, sss, emit)
+def mat(color, rough=0.55, sss=0.0, emit=0.0, spec=0.25, coat=0.0):
+    key = (color, rough, sss, emit, spec, coat)
     if key in _MATS:
         return _MATS[key]
-    m = bpy.data.materials.new(name)
+    m = bpy.data.materials.new("m" + color)
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = hexc(color)
@@ -42,10 +43,14 @@ def mat(name, color, rough=0.5, sss=0.0, emit=0.0, spec=0.3):
             if nm in b.inputs:
                 b.inputs[nm].default_value = sss
         if "Subsurface Radius" in b.inputs:
-            b.inputs["Subsurface Radius"].default_value = (0.5, 0.25, 0.15)
+            b.inputs["Subsurface Radius"].default_value = (0.4, 0.15, 0.08)
+    if coat:
+        for nm in ("Coat Weight", "Clearcoat"):
+            if nm in b.inputs:
+                b.inputs[nm].default_value = coat
     if emit:
         for nm in ("Emission Color", "Emission"):
-            if nm in b.inputs and hasattr(b.inputs[nm], "default_value") and len(b.inputs[nm].default_value) == 4:
+            if nm in b.inputs and len(b.inputs[nm].default_value) == 4:
                 b.inputs[nm].default_value = hexc(color)
         if "Emission Strength" in b.inputs:
             b.inputs["Emission Strength"].default_value = emit
@@ -53,7 +58,7 @@ def mat(name, color, rough=0.5, sss=0.0, emit=0.0, spec=0.3):
     return m
 
 
-def smooth(o, levels=2):
+def shade(o, levels=0):
     for p in o.data.polygons:
         p.use_smooth = True
     if levels:
@@ -63,188 +68,231 @@ def smooth(o, levels=2):
     return o
 
 
-def sphere(loc, r, m, scale=(1, 1, 1), rot=(0, 0, 0), parent=None):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=r, location=loc, rotation=rot)
+def ball(loc, r, m, scale=(1, 1, 1), rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=56, ring_count=28, radius=r, location=loc, rotation=rot)
     o = bpy.context.object
     o.scale = scale
     o.data.materials.append(m)
-    smooth(o, 0)
-    return o
+    return shade(o)
 
 
-def capsule(p0, p1, r, m):
-    """A limb: a rounded tube from p0 to p1."""
+def limb(p0, p1, r0, r1, m):
+    """A soft tapered limb from p0 (radius r0) to p1 (radius r1), round at both ends."""
     x0, y0, z0 = p0
     x1, y1, z1 = p1
     dx, dy, dz = x1 - x0, y1 - y0, z1 - z0
     L = math.sqrt(dx * dx + dy * dy + dz * dz)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=r, depth=L, location=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
+    bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=r0, radius2=r1, depth=L, location=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
     o = bpy.context.object
-    o.rotation_euler = (0, math.acos(dz / L) if L else 0, math.atan2(dy, dx))
+    o.rotation_euler = (0, math.acos(max(-1, min(1, dz / L))) if L else 0, math.atan2(dy, dx))
     o.data.materials.append(m)
-    smooth(o, 0)
-    sphere(p0, r, m)
-    sphere(p1, r, m)
+    shade(o)
+    ball(p0, r0, m)
+    ball(p1, r1, m)
     return o
 
 
-def rounded_box(loc, size, m, bevel=0.3, taper=None):
-    """A soft body part: a cube with its edges rounded (bevel + subdivision); taper widens the bottom (a dress)."""
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
-    o = bpy.context.object
-    o.scale = size
-    if taper:
-        for v in o.data.vertices:
-            if v.co.z < 0:
-                v.co.x *= taper
-                v.co.y *= taper
-    bpy.ops.object.transform_apply(scale=True)
-    bv = o.modifiers.new("bev", "BEVEL")
-    bv.width = bevel
-    bv.segments = 4
-    o.data.materials.append(m)
-    smooth(o, 2)
-    return o
-
-
-def arc(center, rx, ry, a0, a1, thick, m, y_off=0.0):
-    """A smile (or brow): a curve with a round section, in the x-z plane facing -y."""
-    cu = bpy.data.curves.new("arc", "CURVE")
+def curve(points, thick, m):
+    cu = bpy.data.curves.new("c", "CURVE")
     cu.dimensions = "3D"
     cu.bevel_depth = thick
     cu.bevel_resolution = 4
-    sp = cu.splines.new("POLY")
-    n = 16
-    sp.points.add(n - 1)
-    cx, cy, cz = center
-    for i in range(n):
-        a = math.radians(a0 + (a1 - a0) * i / (n - 1))
-        sp.points[i].co = (cx + rx * math.cos(a), cy + y_off, cz + ry * math.sin(a), 1)
-    o = bpy.data.objects.new("arc", cu)
+    cu.use_fill_caps = True
+    sp = cu.splines.new("NURBS")
+    sp.points.add(len(points) - 1)
+    for i, p in enumerate(points):
+        sp.points[i].co = (*p, 1)
+    sp.use_endpoint_u = True
+    sp.order_u = min(4, len(points))
+    o = bpy.data.objects.new("c", cu)
     bpy.context.collection.objects.link(o)
     o.data.materials.append(m)
     return o
 
 
-SKIN = "#F6C9A8"
-INK = mat("ink", "#2A1A14", 0.35)
-WHITE = mat("eyewhite", "#FFFFFF", 0.15, spec=0.6)
-SHINE = mat("shine", "#FFFFFF", 0.0, emit=3.0)
-CHEEK = mat("cheek", "#FF9C9C", 0.6)
-LIPS = mat("mouth", "#B83A4B", 0.4)
+def arc_pts(cx, cy, cz, rx, rz, a0, a1, n=9):
+    return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / (n - 1))), cy,
+             cz + rz * math.sin(math.radians(a0 + (a1 - a0) * i / (n - 1)))) for i in range(n)]
 
 
-def face(cx, cy, cz, R, iris="#5A3A20", eye=0.30, baby=False):
-    """Big round eyes with a highlight, small brows, a little nose, rosy cheeks and a smile on a head of radius R at (cx, cy, cz)."""
-    skin = mat("skin", SKIN, 0.45, sss=0.15)
-    irm = mat("iris" + iris, iris, 0.2, spec=0.6)
-    sep = R * 0.38
+SKIN = mat("#FFCFAE", 0.5, sss=0.06)
+INK = mat("#2B1B14", 0.3)
+WHITE = mat("#FFFFFF", 0.25, spec=0.15)
+SHINE = mat("#FFFFFF", 0.0, emit=4.0)
+CHEEK = mat("#FF8F8F", 0.7)
+LIP = mat("#D9475F", 0.35)
+TONGUE = mat("#FF7F8F", 0.4)
+
+
+def head(cx, cz, R, iris="#6B4325", lashes=False, brow="#3B2A1E"):
+    """A big round head with chubby cheeks, low-set glossy eyes, eyelids, brows, a button nose, rosy cheeks and a happy open smile.
+    The face looks toward -y (the camera)."""
+    ball((cx, 0, cz), R, SKIN, scale=(1.0, 0.96, 0.98))
     for s in (-1, 1):
-        ex, ez = cx + s * sep, cz + R * 0.08
-        ey = cy - R * 0.86
-        sphere((ex, ey, ez), R * eye, WHITE, scale=(1, 0.55, 1.12))
-        sphere((ex, ey - R * eye * 0.42, ez - R * 0.02), R * eye * 0.68, irm, scale=(1, 0.5, 1.05))
-        sphere((ex, ey - R * eye * 0.75, ez), R * eye * 0.36, INK, scale=(1, 0.4, 1.0))
-        sphere((ex + R * 0.07, ey - R * eye * 0.95, ez + R * 0.09), R * eye * 0.17, SHINE)
-        arc((ex, cy - R * 0.80, ez + R * eye * 1.55), R * 0.16, R * 0.05, 20, 160, R * 0.025, INK, y_off=-R * 0.12 * (1 if baby else 0.9))
-        sphere((cx + s * R * 0.62, cy - R * 0.70, cz - R * 0.26), R * 0.16, CHEEK, scale=(1, 0.35, 0.7))
-    sphere((cx, cy - R * 1.0, cz - R * 0.14), R * 0.09, skin)
-    arc((cx, cy - R * 0.93, cz - R * 0.26), R * 0.20, R * 0.13, 200, 340, R * 0.035, LIPS)
+        ball((cx + s * R * 0.42, -R * 0.42, cz - R * 0.34), R * 0.42, SKIN)          # chubby cheeks
+        ball((cx + s * R * 0.97, 0.0, cz - R * 0.02), R * 0.17, SKIN, scale=(0.55, 0.8, 1.0))   # ears
+    irm = mat(iris, 0.12, spec=0.5, coat=1.0)
     for s in (-1, 1):
-        sphere((cx + s * R * 0.98, cy, cz), R * 0.2, skin, scale=(0.5, 0.8, 1))
+        ex, ez, ey = cx + s * R * 0.36, cz - R * 0.04, -R * 0.84
+        er = R * 0.25
+        ball((ex, ey, ez), er, WHITE, scale=(0.92, 0.55, 1.12))
+        ball((ex + s * er * 0.04, ey - er * 0.32, ez - er * 0.06), er * 0.78, irm, scale=(1, 0.5, 1.08))
+        ball((ex + s * er * 0.04, ey - er * 0.6, ez - er * 0.06), er * 0.42, INK, scale=(1, 0.42, 1.08))
+        ball((ex + er * 0.28, ey - er * 0.78, ez + er * 0.32), er * 0.2, SHINE)
+        ball((ex - er * 0.22, ey - er * 0.78, ez - er * 0.3), er * 0.09, SHINE)
+        ball((ex, ey + er * 0.08, ez + er * 0.3), er * 1.08, SKIN, scale=(0.98, 0.6, 0.55))   # an upper eyelid over the top of the eye
+        curve(arc_pts(ex, ey - er * 0.5, ez + er * 0.98, er * 0.95, er * 0.32, 160, 20, 7), er * 0.07, INK)   # lid line
+        if lashes:
+            for a in (35, 20):
+                ang = math.radians(a)
+                bx, bz = ex + s * er * 0.9 * math.cos(ang), ez + er * 0.98 + er * 0.32 * math.sin(ang)
+                curve([(bx, ey - er * 0.55, bz), (bx + s * er * 0.22, ey - er * 0.6, bz + er * 0.18)], er * 0.05, INK)
+        curve(arc_pts(ex, ey - er * 0.4, ez + er * 1.75, er * 0.8, er * 0.18, 160, 20, 7), er * 0.09, mat(brow, 0.5))   # brows
+        ball((cx + s * R * 0.55, -R * 0.8, cz - R * 0.36), R * 0.13, CHEEK, scale=(1.2, 0.3, 0.75))
+    ball((cx, -R * 0.98, cz - R * 0.22), R * 0.1, SKIN, scale=(1.2, 1, 0.9))       # a button nose
+    ball((cx, -R * 0.86, cz - R * 0.5), R * 0.17, mat("#7A2233", 0.5), scale=(1, 0.35, 0.6))   # an open happy smile
+    ball((cx, -R * 0.9, cz - R * 0.55), R * 0.08, TONGUE, scale=(1.3, 0.5, 0.6))
+    curve(arc_pts(cx, -R * 0.9, cz - R * 0.42, R * 0.2, R * 0.13, 190, 350, 11), R * 0.025, LIP)
 
 
-def person(x, role, top, hair, height=1.0):
-    """role: mom, dad, sis.  Feet on z = 0 at x; facing the camera (-y)."""
-    skin = mat("skin", SKIN, 0.45, sss=0.15)
-    topm = mat("top" + top, top, 0.6)
-    hairm = mat("hair" + hair, hair, 0.45, spec=0.4)
-    h = height
-    child = role == "sis"
-    R = 0.36 if child else 0.33                                   # (head radius: a child has a bigger head for her size)
-    leg = (0.62 if child else 1.0) * h
-    torso = (0.55 if child else 0.82) * h
-    hz = leg + torso + R * 0.95
-    shoe = mat("shoe", "#FFFFFF" if role != "dad" else "#F2F2F2", 0.5)
-    jeans = mat("jeans", "#3F5F9A", 0.7)
+def body(cx, kind, color, h, skin_legs=True, legs_color=None, shoes="#FFFFFF"):
+    """A soft bean-shaped body.  kind: dress (a flared dress) or tee (a t-shirt and trousers).  h = the height of the shoulders."""
+    cm = mat(color, 0.65)
+    lm = SKIN if skin_legs else mat(legs_color or "#3F5F9A", 0.7)
+    sm = mat(shoes, 0.45)
+    leg_top = h * 0.48
     for s in (-1, 1):
-        capsule((x + s * 0.12, 0, 0.1), (x + s * 0.12, 0, leg), 0.075 if role != "dad" else 0.1, jeans if role == "dad" else skin)
-        sphere((x + s * 0.12, -0.06, 0.07), 0.11, shoe, scale=(0.8, 1.4, 0.6))
-    if role == "dad":
-        rounded_box((x, 0, leg + torso * 0.5), (0.56, 0.32, torso), topm, 0.12)
+        limb((cx + s * h * 0.09, -0.01, leg_top), (cx + s * h * 0.1, -0.02, h * 0.07), h * 0.065, h * 0.055, lm)
+        ball((cx + s * h * 0.105, -h * 0.05, h * 0.045), h * 0.075, sm, scale=(0.85, 1.35, 0.62))
+    if kind == "dress":
+        bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=h * 0.33, radius2=h * 0.16, depth=h * 0.42, location=(cx, 0, h * 0.53))
+        d = bpy.context.object
+        d.data.materials.append(cm)
+        shade(d, 2)
+        ball((cx, 0, h * 0.8), h * 0.2, cm, scale=(1.0, 0.8, 1.1))
     else:
-        rounded_box((x, 0, leg + torso * 0.62), (0.42, 0.28, torso * 0.75), topm, 0.1)
-        rounded_box((x, 0, leg + torso * 0.05 + 0.05), (0.62, 0.42, torso * 0.55), topm, 0.12, taper=1.35)
-    sh = leg + torso * 0.9
+        ball((cx, 0, h * 0.72), h * 0.24, cm, scale=(1.0, 0.78, 1.2))
+        for s in (-1, 1):
+            limb((cx + s * h * 0.1, 0, h * 0.56), (cx + s * h * 0.1, -0.01, leg_top - h * 0.05), h * 0.085, h * 0.075, lm)
+    for s in (-1, 1):                                                                # short chubby arms with round hands
+        sh = (cx + s * h * 0.2, 0, h * 0.9)
+        hand = (cx + s * h * 0.34, -h * 0.06, h * 0.56)
+        limb(sh, hand, h * 0.07, h * 0.055, cm if kind != "dress" else SKIN)
+        ball(sh, h * 0.085, cm)
+        ball(hand, h * 0.07, SKIN)
+    ball((cx, 0, h * 0.98), h * 0.07, SKIN)                                           # the neck
+
+
+def hair_mom(cx, cz, R, c):
+    hm = mat(c, 0.42, spec=0.35, coat=0.3)
+    ball((cx, R * 0.08, cz + R * 0.1), R * 1.08, hm, scale=(1.04, 1.0, 1.0))
+    ball((cx - R * 0.35, -R * 0.62, cz + R * 0.6), R * 0.55, hm, scale=(1.35, 0.55, 0.55), rot=(0, 0.45, 0))   # side-swept bangs
+    ball((cx + R * 0.45, -R * 0.5, cz + R * 0.66), R * 0.38, hm, scale=(1.2, 0.55, 0.5), rot=(0, -0.5, 0))
+    for s in (-1, 1):                                                                # long hair falling over the shoulders
+        limb((cx + s * R * 0.9, R * 0.05, cz + R * 0.1), (cx + s * R * 0.95, R * 0.05, cz - R * 1.45), R * 0.3, R * 0.24, hm)
+    ball((cx, R * 0.35, cz - R * 0.8), R * 0.85, hm, scale=(1.05, 0.6, 1.1))
+
+
+def hair_dad(cx, cz, R, c):
+    hm = mat(c, 0.5, spec=0.3)
+    ball((cx, R * 0.1, cz + R * 0.2), R * 1.04, hm, scale=(1.02, 1.0, 0.86))
+    ball((cx + R * 0.15, -R * 0.55, cz + R * 0.7), R * 0.45, hm, scale=(1.5, 0.7, 0.55), rot=(0, -0.25, 0))   # a soft quiff
     for s in (-1, 1):
-        capsule((x + s * 0.27, 0, sh), (x + s * 0.36, -0.04, sh - torso * 0.85), 0.065, skin)
-        capsule((x + s * 0.27, 0, sh), (x + s * 0.30, 0, sh - torso * 0.25), 0.085, topm)
-    capsule((x, 0, sh), (x, 0, sh + 0.12), 0.08, skin)
-    sphere((x, 0, hz), R, skin, scale=(1, 0.95, 1.05))
-    face(x, 0, hz, R)
-    if role == "mom":
-        sphere((x, 0.04, hz + R * 0.12), R * 1.08, hairm, scale=(1.05, 1.0, 0.98))
-        rounded_box((x, 0.12, hz - R * 0.6), (R * 2.15, R * 0.9, R * 2.0), hairm, 0.15)
-        sphere((x - R * 0.35, -R * 0.62, hz + R * 0.62), R * 0.5, hairm, scale=(1.4, 0.6, 0.6), rot=(0, 0.35, 0))
-    elif role == "dad":
-        sphere((x, 0.05, hz + R * 0.2), R * 1.04, hairm, scale=(1.02, 1.0, 0.85))
-        sphere((x + R * 0.2, -R * 0.55, hz + R * 0.66), R * 0.42, hairm, scale=(1.5, 0.7, 0.5), rot=(0, -0.3, 0))
-    else:
-        sphere((x, 0.04, hz + R * 0.14), R * 1.07, hairm, scale=(1.04, 1.0, 0.96))
-        sphere((x, R * 0.9, hz + R * 0.55), R * 0.42, hairm)
-        sphere((x + R * 0.6, -R * 0.5, hz + R * 0.75), R * 0.13, mat("clip", "#FF5A8A", 0.3))
+        ball((cx + s * R * 0.92, -R * 0.1, cz + R * 0.12), R * 0.18, hm, scale=(0.5, 0.9, 1.3))   # sideburns
 
 
-def baby(x, onesie="#7FD1FF", hair="#8B5A2B"):
-    skin = mat("skin", SKIN, 0.45, sss=0.15)
-    om = mat("onesie" + onesie, onesie, 0.65)
+def hair_sis(cx, cz, R, c):
+    hm = mat(c, 0.42, spec=0.35, coat=0.3)
+    ball((cx, R * 0.06, cz + R * 0.12), R * 1.07, hm, scale=(1.04, 1.0, 0.98))
+    ball((cx, -R * 0.62, cz + R * 0.62), R * 0.5, hm, scale=(1.55, 0.5, 0.42))    # a straight fringe
+    for s in (-1, 1):                                                                # two pigtails with pink ties
+        ball((cx + s * R * 1.2, R * 0.1, cz + R * 0.15), R * 0.38, hm, scale=(0.9, 0.9, 1.25))
+        ball((cx + s * R * 0.98, R * 0.05, cz + R * 0.35), R * 0.13, mat("#FF5A8A", 0.3))
+
+
+def mom(cx):
+    h = 1.25
+    body(cx, "dress", "#FF6F9C", h)
+    R = 0.36
+    head(cx, h + R * 0.92, R, lashes=True, brow="#4A2A18")
+    hair_mom(cx, h + R * 0.92, R, "#6B3A1E")
+
+
+def dad(cx):
+    h = 1.38
+    body(cx, "tee", "#3DAE72", h, skin_legs=False, legs_color="#3E5F99", shoes="#F4F4F4")
+    R = 0.37
+    head(cx, h + R * 0.92, R, brow="#2E1F14")
+    hair_dad(cx, h + R * 0.92, R, "#2E1F14")
+
+
+def sis(cx):
+    h = 0.78
+    body(cx, "dress", "#FFC53A", h, shoes="#FF6F9C")
     R = 0.34
-    sphere((x, 0, 0.2), 0.24, mat("diaper", "#BFE8FF", 0.7), scale=(1.1, 1.0, 0.8))
-    sphere((x, 0, 0.42), 0.26, om, scale=(1, 0.95, 1.1))
+    head(cx, h + R * 0.9, R, lashes=True, iris="#5A3A20")
+    hair_sis(cx, h + R * 0.9, R, "#7A4422")
+
+
+def baby(cx):
+    h = 0.5
+    om = mat("#79CFFF", 0.65)
+    ball((cx, 0, h * 0.42), h * 0.42, om, scale=(1.0, 0.92, 1.0))                  # a round tummy in a onesie
+    ball((cx, 0, h * 0.22), h * 0.36, mat("#C7ECFF", 0.7), scale=(1.1, 0.95, 0.65))   # the diaper bottom
     for s in (-1, 1):
-        capsule((x + s * 0.11, -0.02, 0.18), (x + s * 0.13, -0.06, 0.05), 0.08, om)
-        sphere((x + s * 0.13, -0.1, 0.04), 0.075, mat("sock", "#FFFFFF", 0.6), scale=(1, 1.4, 0.7))
-        capsule((x + s * 0.22, 0, 0.55), (x + s * 0.3, -0.06, 0.34), 0.065, om)
-        sphere((x + s * 0.31, -0.07, 0.32), 0.065, skin)
-    for zz in (0.36, 0.46, 0.56):
-        sphere((x, -0.245, zz), 0.022, mat("button", "#FFFFFF", 0.3))
-    hz = 0.62 + R * 0.9
-    sphere((x, 0, hz), R, skin, scale=(1.05, 0.98, 1.0))
-    face(x, 0, hz, R, eye=0.33, baby=True)
-    sphere((x, 0.06, hz + R * 0.55), R * 0.6, mat("hair" + hair, hair, 0.5), scale=(1.1, 1.0, 0.45))
-    bpy.ops.mesh.primitive_torus_add(major_radius=0.05, minor_radius=0.02, location=(x + 0.03, -0.05, hz + R * 1.02), rotation=(math.pi / 2, 0, 0))
-    o = bpy.context.object
-    o.data.materials.append(mat("hair" + hair, hair, 0.5))
-    smooth(o, 1)
+        limb((cx + s * h * 0.17, -0.02, h * 0.18), (cx + s * h * 0.2, -h * 0.08, h * 0.05), h * 0.12, h * 0.1, om)
+        ball((cx + s * h * 0.21, -h * 0.16, h * 0.05), h * 0.1, mat("#FFFFFF", 0.6), scale=(1, 1.3, 0.75))
+        limb((cx + s * h * 0.34, 0, h * 0.62), (cx + s * h * 0.46, -h * 0.12, h * 0.38), h * 0.1, h * 0.085, om)
+        ball((cx + s * h * 0.47, -h * 0.13, h * 0.36), h * 0.1, SKIN)
+    for zz in (0.3, 0.45, 0.6):
+        ball((cx, -h * 0.39, h * zz), h * 0.04, mat("#FFFFFF", 0.3))
+    R = 0.36
+    hz = h * 0.82 + R * 0.92
+    head(cx, hz, R, iris="#5A3A20", brow="#8B5A2B")
+    hm = mat("#8B5A2B", 0.5)
+    ball((cx, R * 0.1, hz + R * 0.62), R * 0.62, hm, scale=(1.15, 1.0, 0.42))       # a little soft hair on top
+    curve([(cx + R * 0.05, -R * 0.35, hz + R * 0.88), (cx + R * 0.2, -R * 0.45, hz + R * 1.12), (cx + R * 0.02, -R * 0.5, hz + R * 1.22),
+           (cx - R * 0.08, -R * 0.42, hz + R * 1.08)], R * 0.06, hm)              # the curl on top
 
 
 def garden():
-    bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, 0))
-    g = bpy.context.object
-    g.data.materials.append(mat("grass", "#7CCB5B", 0.9))
-    for (gx, gy, r, c) in ((-4.2, 6, 1.4, "#5DBB4A"), (4.5, 7, 1.8, "#4FAF45"), (-1.5, 9, 2.2, "#62C24F"), (2.0, 10, 2.6, "#56B94B")):
-        sphere((gx, gy, r * 1.4), r, mat("bush" + c, c, 0.85), scale=(1, 1, 0.9))
-    for i, c in enumerate(("#FF6B8B", "#FFD21F", "#FF8C42", "#B07CFF", "#FF6B8B", "#FFD21F")):
-        fx = -3.2 + i * 1.3
-        sphere((fx, 2.2 + (i % 2) * 0.6, 0.12), 0.12, mat("flower" + c, c, 0.4))
-    w = bpy.context.scene.world or bpy.data.worlds.new("w")
+    bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, 0))
+    bpy.context.object.data.materials.append(mat("#86D45E", 0.9))
+    for (gx, gy, r, c) in ((-5.0, 7, 1.8, "#62C24F"), (5.2, 8, 2.2, "#55B947"), (-1.8, 11, 2.8, "#6BC954"), (2.6, 12, 3.2, "#5CBF4C")):
+        ball((gx, gy, r * 1.3), r, mat(c, 0.85), scale=(1, 1, 0.9))
+    for i, c in enumerate(("#FF6B8B", "#FFD21F", "#FF8C42", "#B07CFF", "#FF6B8B", "#FFD21F", "#FF8C42")):
+        fx = -3.6 + i * 1.2
+        fy = 1.6 + (i % 3) * 0.5
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.015, depth=0.22, location=(fx, fy, 0.11))
+        bpy.context.object.data.materials.append(mat("#3E9B3A", 0.7))
+        for a in range(5):
+            th = 2 * math.pi * a / 5
+            ball((fx + 0.06 * math.cos(th), fy, 0.24 + 0.06 * math.sin(th)), 0.045, mat(c, 0.4), scale=(1, 0.5, 1))
+        ball((fx, fy - 0.02, 0.24), 0.035, mat("#FFF3A0", 0.4))
+    w = bpy.data.worlds.new("w")
     bpy.context.scene.world = w
     w.use_nodes = True
-    w.node_tree.nodes["Background"].inputs[0].default_value = hexc("#A8DBFF")
-    w.node_tree.nodes["Background"].inputs[1].default_value = 0.9
+    w.node_tree.nodes["Background"].inputs[0].default_value = hexc("#BFE6FF")
+    w.node_tree.nodes["Background"].inputs[1].default_value = 1.1
 
 
 def lights():
     bpy.ops.object.light_add(type="SUN", location=(4, -6, 8))
     sun = bpy.context.object
-    sun.data.energy = 3.2
-    sun.data.angle = math.radians(12)
-    sun.rotation_euler = (math.radians(50), math.radians(10), math.radians(30))
-    bpy.ops.object.light_add(type="AREA", location=(-3, -5, 3))
+    sun.data.energy = 3.6
+    sun.data.color = (1.0, 0.96, 0.88)
+    sun.data.angle = math.radians(18)
+    sun.rotation_euler = (math.radians(48), math.radians(12), math.radians(28))
+    bpy.ops.object.light_add(type="AREA", location=(-2.5, -5, 3.2))
     fill = bpy.context.object
-    fill.data.energy = 400
-    fill.data.size = 5
-    fill.rotation_euler = (math.radians(70), 0, math.radians(-30))
+    fill.data.energy = 500
+    fill.data.size = 6
+    fill.rotation_euler = (math.radians(68), 0, math.radians(-26))
+    bpy.ops.object.light_add(type="AREA", location=(0, 4, 4))
+    rim = bpy.context.object
+    rim.data.energy = 250
+    rim.data.size = 4
+    rim.rotation_euler = (math.radians(-130), 0, 0)
 
 
 def camera(loc, target, lens=50):
@@ -257,7 +305,7 @@ def camera(loc, target, lens=50):
     return cam
 
 
-def render(path, w=1280, h=720, samples=48):
+def render(path, w=1280, h=720, samples=64):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
@@ -274,12 +322,12 @@ def render(path, w=1280, h=720, samples=48):
 
 garden()
 lights()
-person(-1.35, "mom", "#FF7FA8", "#5A3420", 1.0)
-person(-0.15, "dad", "#3FAE6A", "#2E1F14", 1.08)
-person(0.95, "sis", "#FFC83D", "#6B3E1F", 1.0)
-baby(1.8)
-camera((0.15, -6.4, 1.55), (0.15, 0, 1.0), lens=42)
+mom(-1.45)
+dad(-0.3)
+sis(0.8)
+baby(1.65)
+camera((0.1, -7.6, 1.6), (0.1, 0, 1.05), lens=40)
 render(os.path.join(OUT, "family-3d.png"))
-camera((1.8, -1.9, 0.95), (1.8, 0, 0.78), lens=60)
-render(os.path.join(OUT, "momo-3d.png"), 960, 720)
+camera((1.25, -2.9, 1.05), (1.25, 0, 0.85), lens=45)
+render(os.path.join(OUT, "momo-3d.png"), 1280, 720)
 print("done")

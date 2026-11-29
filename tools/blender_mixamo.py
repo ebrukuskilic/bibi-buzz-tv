@@ -38,7 +38,7 @@ def mat(color, rough=0.8):
 
 def import_fbx(path):
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.fbx(filepath=path)
+    bpy.ops.import_scene.fbx(filepath=path, directory=os.path.dirname(os.path.abspath(path)) + os.sep, files=[{"name": os.path.basename(path)}])
     return [o for o in bpy.data.objects if o not in before]
 
 

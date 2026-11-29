@@ -39,7 +39,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q blender
+          sudo apt-get install -y -q blender python3-numpy
           blender --version | head -1
       - name: Render
         run: blender -b -P tools/blender_mixamo.py -- assets3d out3d 2>&1 | grep -v "^Fra:" | tail -60

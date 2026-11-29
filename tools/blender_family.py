@@ -115,11 +115,11 @@ def arc_pts(cx, cy, cz, rx, rz, a0, a1, n=9):
              cz + rz * math.sin(math.radians(a0 + (a1 - a0) * i / (n - 1)))) for i in range(n)]
 
 
-SKIN = mat("#FFC9A8", 0.45)
+SKIN = mat("#F7BC98", 0.45)
 INK = mat("#2B1B14", 0.3)
 WHITE = mat("#FFFFFF", 0.25, spec=0.15)
 SHINE = mat("#FFFFFF", 0.0, emit=4.0)
-CHEEK = mat("#FF8F8F", 0.7)
+CHEEK = mat("#FFB4A2", 0.8)
 LIP = mat("#D9475F", 0.35)
 TONGUE = mat("#FF7F8F", 0.4)
 
@@ -129,7 +129,6 @@ def head(cx, cz, R, iris="#6B4325", lashes=False, brow="#3B2A1E"):
     The face looks toward -y (the camera)."""
     ball((cx, 0, cz), R, SKIN, scale=(1.0, 0.96, 0.98))
     for s in (-1, 1):
-        ball((cx + s * R * 0.42, -R * 0.42, cz - R * 0.34), R * 0.42, SKIN)          # chubby cheeks
         ball((cx + s * R * 0.97, 0.0, cz - R * 0.02), R * 0.17, SKIN, scale=(0.55, 0.8, 1.0))   # ears
     irm = mat(iris, 0.12, spec=0.35, coat=1.0)
     for s in (-1, 1):
@@ -141,14 +140,13 @@ def head(cx, cz, R, iris="#6B4325", lashes=False, brow="#3B2A1E"):
         ball((ex + er * 0.28, ey - er * 0.78, ez + er * 0.32), er * 0.2, SHINE)
         ball((ex - er * 0.22, ey - er * 0.78, ez - er * 0.3), er * 0.09, SHINE)
         ball((ex, ey + er * 0.08, ez + er * 0.3), er * 1.08, SKIN, scale=(0.98, 0.6, 0.55))   # an upper eyelid over the top of the eye
-        curve(arc_pts(ex, ey - er * 0.5, ez + er * 0.98, er * 0.95, er * 0.32, 160, 20, 7), er * 0.07, INK)   # lid line
         if lashes:
             for a in (35, 20):
                 ang = math.radians(a)
                 bx, bz = ex + s * er * 0.9 * math.cos(ang), ez + er * 0.98 + er * 0.32 * math.sin(ang)
                 curve([(bx, ey - er * 0.55, bz), (bx + s * er * 0.22, ey - er * 0.6, bz + er * 0.18)], er * 0.05, INK)
         curve(arc_pts(ex, ey - er * 0.45, ez + er * 1.45, er * 0.8, er * 0.18, 160, 20, 7), er * 0.09, mat(brow, 0.5))   # brows
-        ball((cx + s * R * 0.55, -R * 0.8, cz - R * 0.36), R * 0.13, CHEEK, scale=(1.2, 0.3, 0.75))
+        ball((cx + s * R * 0.56, -R * 0.74, cz - R * 0.3), R * 0.16, CHEEK, scale=(1.3, 0.12, 0.7))
     ball((cx, -R * 0.98, cz - R * 0.22), R * 0.1, SKIN, scale=(1.2, 1, 0.9))       # a button nose
     ball((cx, -R * 0.86, cz - R * 0.5), R * 0.17, mat("#7A2233", 0.5), scale=(1, 0.35, 0.6))   # an open happy smile
     ball((cx, -R * 0.9, cz - R * 0.55), R * 0.08, TONGUE, scale=(1.3, 0.5, 0.6))
@@ -162,25 +160,31 @@ def body(cx, kind, color, h, skin_legs=True, legs_color=None, shoes="#FFFFFF"):
     sm = mat(shoes, 0.45)
     leg_top = h * 0.48
     for s in (-1, 1):
-        limb((cx + s * h * 0.09, -0.01, leg_top), (cx + s * h * 0.1, -0.02, h * 0.07), h * 0.065, h * 0.055, lm)
+        limb((cx + s * h * 0.08, -0.01, leg_top), (cx + s * h * 0.085, -0.02, h * 0.07), h * 0.05, h * 0.042, lm)
         ball((cx + s * h * 0.105, -h * 0.05, h * 0.045), h * 0.075, sm, scale=(0.85, 1.35, 0.62))
     if kind == "dress":
-        bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=h * 0.33, radius2=h * 0.16, depth=h * 0.42, location=(cx, 0, h * 0.53))
-        d = bpy.context.object
+        bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=h * 0.26, radius2=h * 0.1, depth=h * 0.36, location=(cx, 0, h * 0.5))
+        d = bpy.context.object                                       # (an A-line skirt to the knee)
+        d.scale = (1, 0.75, 1)
         d.data.materials.append(cm)
-        shade(d, 2)
-        ball((cx, 0, h * 0.8), h * 0.2, cm, scale=(1.0, 0.8, 1.1))
+        shade(d)
+        bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=h * 0.1, radius2=h * 0.15, depth=h * 0.3, location=(cx, 0, h * 0.83))
+        t = bpy.context.object                                       # (the fitted top: narrow at the waist, wider at the shoulders)
+        t.scale = (1, 0.7, 1)
+        t.data.materials.append(cm)
+        shade(t)
+        ball((cx, 0, h * 0.97), h * 0.15, cm, scale=(1.0, 0.7, 0.35))
     else:
-        ball((cx, 0, h * 0.72), h * 0.24, cm, scale=(1.0, 0.78, 1.2))
+        ball((cx, 0, h * 0.74), h * 0.2, cm, scale=(0.95, 0.65, 1.35))
         for s in (-1, 1):
-            limb((cx + s * h * 0.1, 0, h * 0.56), (cx + s * h * 0.1, -0.01, leg_top - h * 0.05), h * 0.085, h * 0.075, lm)
+            limb((cx + s * h * 0.085, 0, h * 0.56), (cx + s * h * 0.085, -0.01, leg_top - h * 0.05), h * 0.065, h * 0.058, lm)
     for s in (-1, 1):                                                                # short chubby arms with round hands
-        sh = (cx + s * h * 0.2, 0, h * 0.9)
-        hand = (cx + s * h * 0.34, -h * 0.06, h * 0.56)
-        limb(sh, hand, h * 0.07, h * 0.055, cm if kind != "dress" else SKIN)
-        ball(sh, h * 0.085, cm)
-        ball(hand, h * 0.07, SKIN)
-    ball((cx, 0, h * 0.98), h * 0.07, SKIN)                                           # the neck
+        sh = (cx + s * h * 0.17, 0, h * 0.93)
+        hand = (cx + s * h * 0.27, -h * 0.05, h * 0.58)
+        limb(sh, hand, h * 0.045, h * 0.038, SKIN)
+        ball(sh, h * 0.06, cm, scale=(1, 0.9, 0.9))
+        ball(hand, h * 0.05, SKIN)
+    limb((cx, 0, h * 0.97), (cx, 0, h * 1.06), h * 0.05, h * 0.05, SKIN)           # the neck
 
 
 def hair_mom(cx, cz, R, c):
@@ -237,15 +241,15 @@ def sis(cx):
 def baby(cx):
     h = 0.5
     om = mat("#79CFFF", 0.65)
-    ball((cx, 0, h * 0.42), h * 0.42, om, scale=(1.0, 0.92, 1.0))                  # a round tummy in a onesie
-    ball((cx, 0, h * 0.22), h * 0.36, mat("#C7ECFF", 0.7), scale=(1.1, 0.95, 0.65))   # the diaper bottom
+    ball((cx, 0, h * 0.42), h * 0.36, om, scale=(0.95, 0.85, 1.05))                  # a round tummy in a onesie
+    ball((cx, 0, h * 0.22), h * 0.32, mat("#C7ECFF", 0.7), scale=(1.05, 0.9, 0.6))   # the diaper bottom
     for s in (-1, 1):
         limb((cx + s * h * 0.17, -0.02, h * 0.18), (cx + s * h * 0.2, -h * 0.08, h * 0.05), h * 0.12, h * 0.1, om)
         ball((cx + s * h * 0.21, -h * 0.16, h * 0.05), h * 0.1, mat("#FFFFFF", 0.6), scale=(1, 1.3, 0.75))
         limb((cx + s * h * 0.34, 0, h * 0.62), (cx + s * h * 0.46, -h * 0.12, h * 0.38), h * 0.1, h * 0.085, om)
         ball((cx + s * h * 0.47, -h * 0.13, h * 0.36), h * 0.1, SKIN)
     for zz in (0.3, 0.45, 0.6):
-        ball((cx, -h * 0.39, h * zz), h * 0.04, mat("#FFFFFF", 0.3))
+        ball((cx, -h * 0.31, h * zz), h * 0.04, mat("#FFFFFF", 0.3))
     R = 0.36
     hz = h * 0.82 + R * 0.92
     head(cx, hz, R, iris="#5A3A20", brow="#8B5A2B")
@@ -273,13 +277,13 @@ def garden():
     bpy.context.scene.world = w
     w.use_nodes = True
     w.node_tree.nodes["Background"].inputs[0].default_value = hexc("#DDF1FF")
-    w.node_tree.nodes["Background"].inputs[1].default_value = 1.35
+    w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
 
 
 def lights():
     bpy.ops.object.light_add(type="SUN", location=(4, -6, 8))
     sun = bpy.context.object
-    sun.data.energy = 4.6
+    sun.data.energy = 3.8
     sun.data.color = (1.0, 0.96, 0.88)
     sun.data.angle = math.radians(18)
     sun.rotation_euler = (math.radians(48), math.radians(12), math.radians(28))

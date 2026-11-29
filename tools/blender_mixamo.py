@@ -6,6 +6,7 @@ assets_dir holds <role>.fbx (dad, mom, granny, cousin, sis, bro: characters in T
 skin).  Writes out_dir/family-mixamo.png (everyone in a sunny garden, waving or in a happy idle) and out_dir/baby-mixamo.png."""
 import math
 import os
+import re
 import sys
 
 import bpy
@@ -52,6 +53,8 @@ def load_actions():
                 if o.type == "ARMATURE" and o.animation_data and o.animation_data.action:
                     acts[name] = o.animation_data.action
                     acts[name].use_fake_user = True
+                    for fc in getattr(acts[name], "fcurves", []):      # (one bone naming for all: "mixamorig2:Hips" -> "mixamorig:Hips")
+                        fc.data_path = re.sub(r"mixamorig\d*:", "mixamorig:", fc.data_path)
             for o in objs:
                 bpy.data.objects.remove(o, do_unlink=True)
     print("actions:", list(acts))
@@ -75,6 +78,9 @@ def place(role, height, x, action, frame, acts, baby=False):
     objs = import_fbx(path)
     arm = next((o for o in objs if o.type == "ARMATURE"), None)
     root = arm or objs[0]
+    if arm:                                                           # (each Mixamo character has its own bone prefix: make it the animations' one)
+        for b in arm.data.bones:
+            b.name = re.sub(r"^mixamorig\d*:", "mixamorig:", b.name)
     if arm and action in acts:
         arm.animation_data_create()
         arm.animation_data.action = acts[action]

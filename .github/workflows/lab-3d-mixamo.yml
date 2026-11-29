@@ -36,10 +36,12 @@ jobs:
           "
           fi
           ls -la assets3d
-      - name: Install Blender
+      - name: Install Blender (the official 4.2 LTS build: its FBX importer and its own Python with numpy)
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q blender python3-numpy
+          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+          tar xf blender-4.2.3-linux-x64.tar.xz
+          sudo apt-get install -y -q libxkbcommon0 libsm6 libxi6 libxrender1 libgl1 libegl1 >/dev/null 2>&1 || true
+          sudo ln -sf "$PWD/blender-4.2.3-linux-x64/blender" /usr/local/bin/blender
           blender --version | head -1
       - name: Render
         run: blender -b -P tools/blender_mixamo.py -- assets3d out3d 2>&1 | grep -v "^Fra:" | tail -60

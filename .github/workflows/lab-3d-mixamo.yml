@@ -1,0 +1,53 @@
+name: lab-3d-mixamo
+
+# The family from Mixamo characters: downloads the exported FBX files (the links in "urls", a JSON object {name: link}), keeps them on the
+# "assets-3d" branch, renders tools/blender_mixamo.py and puts the pictures on the "lab-3d" branch.  With "urls" empty, the files
+# already on "assets-3d" are used.
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'JSON {"dad": "https://...", "anim-Waving": "https://..."} (empty = use the files on assets-3d)'
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the assets
+        env:
+          URLS: ${{ github.event.inputs.urls }}
+        run: |
+          mkdir -p assets3d
+          if git ls-remote --exit-code origin assets-3d >/dev/null 2>&1; then
+            git fetch -q origin assets-3d && git --work-tree=assets3d checkout origin/assets-3d -- . && git reset -q
+          fi
+          if [ -n "$URLS" ]; then
+            python3 -c "
+          import json, os, urllib.request
+          for k, u in json.loads(os.environ['URLS']).items():
+              urllib.request.urlretrieve(u, 'assets3d/' + k + '.fbx')
+              print(k, os.path.getsize('assets3d/' + k + '.fbx'))
+          "
+          fi
+          ls -la assets3d
+      - name: Install Blender
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q blender
+          blender --version | head -1
+      - name: Render
+        run: blender -b -P tools/blender_mixamo.py -- assets3d out3d 2>&1 | grep -v "^Fra:" | tail -60
+      - name: Keep the assets and publish the pictures
+        run: |
+          set -e
+          T="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          (cd assets3d && rm -rf .git && git init -q -b assets-3d && git config user.name bibi-bot && git config user.email bibi-bot@users.noreply.github.com \
+            && git add -A && git commit -q -m "3d assets" && git push -q --force "$T" assets-3d)
+          (cd out3d && git init -q -b lab-3d && git config user.name bibi-bot && git config user.email bibi-bot@users.noreply.github.com \
+            && git add -A && git commit -q -m "3d lab (mixamo)" && git push -q --force "$T" lab-3d)

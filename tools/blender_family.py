@@ -146,7 +146,8 @@ def head(cx, cz, R, iris="#6B4325", lashes=False, brow="#3B2A1E", lip="#D7616F")
                 bx, bz = ex + s * er * 0.84 * math.cos(ang), ez + er * 0.3 + er * 0.32 * math.sin(ang)
                 curve([(bx, ey - er * 0.62, bz), (bx + s * er * 0.2, ey - er * 0.66, bz + er * 0.1)], er * 0.045, INK)
         curve(arc_pts(ex, ey - er * 0.45, ez + er * 1.45, er * 0.8, er * 0.18, 160, 20, 7), er * 0.09, mat(brow, 0.5))   # brows
-        ball((cx + s * R * 0.56, -R * 0.74, cz - R * 0.3), R * 0.16, CHEEK, scale=(1.3, 0.12, 0.7))
+        ball((cx + s * R * 0.56, -R * 0.742, cz - R * 0.3), R * 0.17, CHEEK, scale=(1.25, 0.025, 0.75),
+             rot=(0, 0, s * math.radians(36)))                        # a flat pink blush lying on the skin (no bump)
     ball((cx, -R * 0.98, cz - R * 0.22), R * 0.1, SKIN, scale=(1.2, 1, 0.9))       # a button nose
     lm = mat(lip, 0.3, spec=0.45, coat=0.4)                          # a smiling mouth with real lips
     ball((cx, -R * 0.84, cz - R * 0.51), R * 0.13, mat("#7A2233", 0.5), scale=(1, 0.3, 0.42))

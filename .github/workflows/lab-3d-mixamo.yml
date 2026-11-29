@@ -36,7 +36,7 @@ jobs:
           "
           fi
           ls -la assets3d
-      - name: Install Blender (the official 4.2 LTS build: its FBX importer and its own Python with numpy)
+      - name: Install Blender (the official 4.2 LTS build)
         run: |
           wget -q https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
           tar xf blender-4.2.3-linux-x64.tar.xz

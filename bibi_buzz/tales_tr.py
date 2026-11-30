@@ -46,6 +46,7 @@ VOICES = {
                            "mum": (EMEL, "+0%", "+10Hz")},
     "wolf-seven-goats": {"nar": (EMEL, "-6%", "+0Hz"), "mama": (EMEL, "-8%", "-14Hz"), "wolf": (AHMET, "-10%", "-30Hz"), "wolfs": (AHMET, "-6%", "+55Hz"),
                          "k1": (EMEL, "+4%", "+55Hz"), "k3": (EMEL, "+6%", "+70Hz"), "k5": (EMEL, "+2%", "+45Hz"), "k7": (EMEL, "+8%", "+75Hz")},
+    "town-country-mouse": {"nar": (EMEL, "-6%", "+0Hz"), "cm": (EMEL, "+6%", "+70Hz"), "tm": (EMEL, "+0%", "+45Hz"), "cat": (AHMET, "-4%", "+4Hz"), "dog": (AHMET, "-8%", "-16Hz")},
 }
 
 TAGS = ["masal", "çocuk masalları", "uyku masalları", "türkçe masal", "çizgi film masal", "masal dinle", "çocuklar için masal",
@@ -155,6 +156,13 @@ META = {
               "Yedi keçi yavrusunu birden yediye kadar sayın, atkılarının renklerini öğrenin ve yabancılara neden asla kapıyı açmamamız gerektiğini görün!" + _TAIL,
         tags=["kurt ile yedi keçi yavrusu", "yedi keçi yavrusu", "kurt ve yedi keçi", "keçi yavruları masalı", "yabancılara kapıyı açma", "yediye kadar sayma",
               "renkleri öğreniyorum", "grimm masalları", "güvenlik masalı"]),
+    "town-country-mouse": dict(
+        title="Şehirli Fare ile Köylü Fare Masalı | Çocuklar İçin Türkçe Masal | Bibi Buzz TV",
+        blurb="Kediyle pasta mı, huzur içinde tohum mu? Şehirli Fare ile Köylü Fare'nin klasik masalını izleyin: küçük köylü fare, kocaman şehirde yaşayan kuzenini ziyarete gider. "
+              "Sofrada ekmek, pasta, peynir ve börek vardır ama kocaman bir kedi ve gürültücü bir köpek de vardır! Tohumları birden üçe kadar sayın, sessiz ve gürültülü zıt "
+              "kavramlarını öğrenin ve evin neden en güzel yer olduğunu görün!" + _TAIL,
+        tags=["şehirli fare ile köylü fare", "şehirli fare köylü fare", "köylü fare", "fare masalı", "ezop masalları", "ev gibisi yok", "sessiz gürültülü zıt kavramlar",
+              "üçe kadar sayma"]),
 }
 
 # the description footer and hashtags of a Turkish tale (see curriculum.metadata)
@@ -1458,6 +1466,56 @@ TR = {
     'THE WOLF AND THE': 'KURT İLE YEDİ',
     'SEVEN LITTLE GOATS': 'KEÇİ YAVRUSU',
     'BAA!': 'MEE!',
+    # ---- the town mouse and the country mouse
+    "Today's story is... The Town Mouse and the Country Mouse!": 'Bugünün masalı... Şehirli Fare ile Köylü Fare!',
+    'The country mouse': 'Köylü fare',
+    'Once upon a time, a little country mouse lived in a cozy hole, under a big tree in the meadow.': 'Bir varmış, bir yokmuş. Çayırdaki kocaman bir ağacın altında, sıcacık bir yuvada küçük bir köylü fare yaşarmış.',
+    'She loved the fresh air, the pretty flowers, and the birds singing in the trees.': 'Temiz havayı, güzel çiçekleri ve ağaçlarda şarkı söyleyen kuşları çok severmiş.',
+    'It was always quiet and peaceful in the country. Shh...': 'Köyde her yer hep sessiz ve huzurluymuş. Şşş...',
+    'I love my little home!': 'Küçük evimi çok seviyorum!',
+    'A visitor from the town': 'Şehirden bir misafir',
+    'One day, her cousin came to visit. She was the town mouse, and she lived in the big, busy town.': 'Bir gün kuzeni onu ziyarete gelmiş. O, kocaman ve kalabalık şehirde yaşayan şehirli fareymiş.',
+    'Hello, cousin! I came all the way from the big town to see you!': 'Merhaba kuzen! Seni görmek için ta büyük şehirden geldim!',
+    'Welcome, cousin! Come in, and eat dinner with me!': 'Hoş geldin kuzen! Gel, akşam yemeğini benimle ye!',
+    'A simple dinner': 'Sade bir akşam yemeği',
+    'The country mouse put out her very best food: some seeds, some corn, and a little piece of apple.': 'Köylü fare en güzel yiyeceklerini koymuş: biraz tohum, biraz mısır ve küçük bir parça elma.',
+    'Let us count the seeds! One seed, two seeds, three seeds!': 'Hadi tohumları sayalım! Bir tohum, iki tohum, üç tohum!',
+    'Seeds and corn? Is that all? In the town, I eat cake and cheese every day!': 'Tohum ve mısır mı? Hepsi bu mu? Ben şehirde her gün pasta ve peynir yerim!',
+    'Come with me to the town, cousin. I will show you a real dinner!': 'Benimle şehre gel kuzen. Sana gerçek bir akşam yemeği göstereyim!',
+    'Cake and cheese? Okay! Let us go!': 'Pasta ve peynir mi? Tamam! Hadi gidelim!',
+    'To the big town': 'Büyük şehre doğru',
+    'So the two mice walked, and walked, and walked, all the way to the big town.': 'İki fare yürümüş, yürümüş, yürümüş ve sonunda büyük şehre varmışlar.',
+    'A grand house': 'Kocaman bir ev',
+    'The town mouse lived in a big, grand house.': 'Şehirli fare kocaman, gösterişli bir evde yaşıyormuş.',
+    'On the table, there was bread, cake, cheese, and pie! Yum, yum!': 'Masada ekmek, pasta, peynir ve börek varmış! Mmm, mmm!',
+    'Wow! So much food! Thank you, cousin!': 'Vay canına! Ne çok yiyecek! Teşekkürler kuzen!',
+    'The two mice began to eat. Munch, munch, munch!': 'İki fare yemeye başlamış. Hap, hap, hap!',
+    'Meow! The cat!': 'Miyav! Kedi!',
+    'But just then... a big cat came into the room!': 'Ama tam o sırada... kocaman bir kedi odaya girmiş!',
+    'Meow! I smell mice!': 'Miyav! Burnuma fare kokusu geliyor!',
+    'Run! Run! Hide!': 'Kaç! Kaç! Saklan!',
+    'The two mice ran and hid in a tiny hole in the wall. They were shaking!': 'İki fare koşup duvardaki minicik bir deliğe saklanmış. Tir tir titriyorlarmış!',
+    'Hmm... Nobody here. Meow.': 'Hımm... Burada kimse yok. Miyav.',
+    'Woof! The dog!': 'Hav! Köpek!',
+    'The two mice crept back to the table, to eat a little more.': 'İki fare biraz daha yemek için sessizce masaya geri dönmüş.',
+    'But then, a big dog came running in! Woof, woof, woof! It was so noisy!': 'Ama sonra kocaman bir köpek koşarak içeri girmiş! Hav, hav, hav! Ortalık çok gürültülü olmuş!',
+    'Back into the tiny hole they ran, as fast as they could!': 'Var güçleriyle koşup yine minicik deliğe saklanmışlar!',
+    'I want to go home': 'Eve dönmek istiyorum',
+    'Thank you, cousin. But I want to go home.': 'Teşekkürler kuzen. Ama ben evime dönmek istiyorum.',
+    'I would rather eat seeds in peace, than cake with a cat!': 'Kediyle pasta yemektense, huzur içinde tohum yemeyi tercih ederim!',
+    'I understand, cousin. Goodbye, and come again!': 'Anlıyorum kuzen. Hoşça kal, yine gel!',
+    'Back in the meadow': 'Çayıra dönüş',
+    'So the country mouse went back to her little home under the big tree.': 'Köylü fare kocaman ağacın altındaki küçük evine geri dönmüş.',
+    'She ate her seeds and her corn, and she listened to the birds. It was quiet, and she was safe.': 'Tohumlarını ve mısırını yemiş, kuşları dinlemiş. Her yer sessizmiş ve o güvendeymiş.',
+    'Home sweet home! There is no place like home!': 'Evim, güzel evim! Hiçbir yer ev gibi değil!',
+    'Remember, little ones: a safe and happy home is better than all the cake in the world.': 'Unutmayın küçükler: güvenli ve mutlu bir ev, dünyadaki bütün pastalardan daha güzeldir.',
+    'THE TOWN MOUSE AND': 'ŞEHİRLİ FARE İLE',
+    'THE COUNTRY MOUSE': 'KÖYLÜ FARE',
+    'MEOW!': 'MİYAV!',
+    'WOOF!': 'HAV!',
+    'noisy': 'gürültülü',
+    'There is no place like home!': 'Hiçbir yer ev gibi değil!',
+    'quiet': 'sessiz',
 }
 
 

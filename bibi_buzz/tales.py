@@ -3217,9 +3217,128 @@ def wolf_seven_goats(lang="en"):
     return t
 
 
+# ================================================================================================ the town mouse and the country mouse
+# Aesop's fable: the country mouse visits her cousin's grand house in the town, finds a feast, but a cat and a dog chase them twice; she goes home,
+# happier with plain seeds in peace. Counting seeds (one to three) and the opposites quiet / noisy.
+CM = dict(fur="#C9A27A", belly="#FFF1DC", apron="#7BC67B")                    # the country mouse: brown, a green apron
+TM = dict(fur="#B8B8C8", belly="#F6F0F6", bow="#E2362F")                     # the town mouse: gray, a red bow
+TCAT = dict(fur="#F5A04A", stripes=True)
+TDOG = dict(fur="#C98A52", patch=True)
+TM_Y, TM_K = 652, 0.8
+TB_X, TB_Y, TB_TOP = 640, 690, 540                                           # the town table: feet, and the top where the mice stand
+
+
+def town_country_mouse(lang="en"):
+    t = Tale("tale-town-mouse-and-country-mouse", "The Town Mouse and the Country Mouse | Fairy Tale Story for Kids | Bibi Buzz TV",
+             "Is it better to eat cake with a cat, or seeds in peace? Watch the classic fable of the Town Mouse and the Country Mouse: a little country mouse visits her cousin in "
+             "the big town. There is bread, cake, cheese and pie, but there is also a big cat and a noisy dog! Count the seeds from one to three, learn the opposites quiet and "
+             "noisy, and find out why there is no place like home. A gentle, colorful animated story in simple English for toddlers and preschoolers.",
+             TAGS + ["town mouse and country mouse", "the town mouse and the country mouse", "country mouse", "aesop fables", "fables for kids", "no place like home",
+                     "quiet and noisy", "opposites for kids", "counting for kids"],
+             {"nar": NAR, "cm": (ANA, "+4%", "+26Hz"), "tm": (ANA, "-2%", "+10Hz"), "cat": ("en-US-EricNeural", "-6%", "-4Hz"), "dog": (GUY, "-6%", "-10Hz")}, lang=lang)
+    t.bubble_tint = {"cm": "#E7F6E1", "tm": "#FFE3E3", "cat": "#FFE9D2", "dog": "#F1E3D3"}
+    t.cover = dict(bg="meadow", title=("THE TOWN MOUSE AND", "THE COUNTRY MOUSE"), size=92, gap=96, props=[],
+                   actors=[("cm", "mouse", 420, 720, 1.25, 1, "cheer", CM), ("tm", "mouse", 640, 722, 1.25, -1, "happy", TM),
+                           ("cat", "cat", 1020, 716, 1.2, -1, "sly", TCAT)])
+    _intro(t, ("THE TOWN MOUSE AND", "THE COUNTRY MOUSE"), "Today's story is... The Town Mouse and the Country Mouse!")
+
+    # ---------------------------------------------------------------- 1 the country mouse
+    s = t.scene("The country mouse", "meadow", mood="happy", title="The country mouse")
+    s.prop("tree", "bigtree", 330, 610, 1.0)
+    s.actor("cm", "mouse", 420, TM_Y, TM_K, face=1, **CM)
+    s.nar("Once upon a time, a little country mouse lived in a cozy hole, under a big tree in the meadow.", ("pose", "cm", "happy"), ("walk", "cm", 620, TM_Y, {"at": "45%", "speed": 160}))
+    s.nar("She loved the fresh air, the pretty flowers, and the birds singing in the trees.", ("hop", "cm", {"at": "30%"}), ("fx", "notes", "cm", 0, {"at": "50%", "dur": 3.5}),
+          ("fx", "sparkle", 640, 420, {"at": "20%", "dur": 3.5, "r": 300}))
+    s.nar("It was always quiet and peaceful in the country. Shh...", ("pose", "cm", "happy"), ("fx", "burst", 640, 300, {"at": "45%", "dur": 1.7, "text": "quiet", "color": "#5B8EE6", "size": 0.6}))
+    s.say("cm", "I love my little home!", ("pose", "cm", "cheer"), ("hop", "cm", {"at": "35%"}), ("fx", "hearts", "cm", 0, {"at": "30%", "dur": 3.0}), tail=0.5)
+
+    # ---------------------------------------------------------------- 2 a visitor from the town
+    s = t.scene("A visitor from the town", "meadow", mood="happy", title="A visitor from the town")
+    s.prop("tree", "bigtree", 330, 610, 1.0)
+    s.actor("cm", "mouse", 560, TM_Y, TM_K, face=1, **CM).actor("tm", "mouse", 1500, TM_Y, TM_K, face=-1, **TM)
+    s.nar("One day, her cousin came to visit. She was the town mouse, and she lived in the big, busy town.", ("walk", "tm", 760, TM_Y, {"fit": True}), ("pose", "cm", "surprised", {"at": "30%"}))
+    s.say("tm", "Hello, cousin! I came all the way from the big town to see you!", ("pose", "tm", "wave"), ("pose", "cm", "happy"))
+    s.say("cm", "Welcome, cousin! Come in, and eat dinner with me!", ("pose", "cm", "cheer"), ("hop", "cm", {"at": "40%"}), ("fx", "hearts", 660, 460, {"at": "40%", "dur": 2.6}), tail=0.5)
+
+    # ---------------------------------------------------------------- 3 a simple dinner
+    s = t.scene("A simple dinner", "meadow", mood="calm", title="A simple dinner")
+    s.prop("tree", "bigtree", 330, 610, 1.0).prop("bsk", "basket", 640, 676, 0.8)
+    s.actor("cm", "mouse", 520, TM_Y, TM_K, face=1, **CM).actor("tm", "mouse", 770, TM_Y, TM_K, face=-1, **TM)
+    s.nar("The country mouse put out her very best food: some seeds, some corn, and a little piece of apple.", ("pose", "cm", "happy"), ("fx", "sparkle", 640, 600, {"at": "30%", "dur": 3.0, "r": 120}))
+    s.nar("Let us count the seeds! One seed, two seeds, three seeds!", *[("fx", "mark", 560 + 80 * i, 520, {"at": "%d%%" % (42 + 18 * i), "dur": 1.5, "text": str(i + 1)}) for i in range(3)],
+          ("pose", "cm", "eat", {"at": "40%"}))
+    s.say("tm", "Seeds and corn? Is that all? In the town, I eat cake and cheese every day!", ("pose", "tm", "shrug"), ("pose", "cm", "sad", {"at": "60%"}))
+    s.say("tm", "Come with me to the town, cousin. I will show you a real dinner!", ("pose", "tm", "wave"))
+    s.say("cm", "Cake and cheese? Okay! Let us go!", ("pose", "cm", "cheer"), ("hop", "cm", {"at": "50%"}), tail=0.5)
+
+    # ---------------------------------------------------------------- 4 to the big town
+    s = t.scene("To the big town", "meadow_open", mood="happy", title="To the big town")
+    s.actor("tm", "mouse", -120, TM_Y, TM_K, face=1, **TM).actor("cm", "mouse", -240, TM_Y, TM_K, face=1, **CM)
+    s.nar("So the two mice walked, and walked, and walked, all the way to the big town.", ("walk", "tm", 1500, TM_Y, {"fit": True, "pose": "walk"}), ("walk", "cm", 1380, TM_Y, {"fit": True, "pose": "walk"}),
+          ("fx", "notes", 640, 420, {"at": "30%", "dur": 3.0}), tail=0.4)
+
+    # ---------------------------------------------------------------- 5 a grand house
+    s = t.scene("A grand house", "ballroom_day", mood="happy", title="A grand house")
+    s.prop("tbl", "picnic", TB_X, TB_Y, 1.0, bread=3, plates=1).prop("pie", "pie", TB_X + 160, TB_TOP + 2, 0.9)
+    s.actor("tm", "mouse", 470, TB_TOP, TM_K, face=1, zy=900, **TM).actor("cm", "mouse", 560, TB_TOP, TM_K, face=1, zy=900, **CM)
+    s.nar("The town mouse lived in a big, grand house.", ("cam", 640, 400, 1.1, {"at": 0.0, "dur": 2.5}), ("pose", "cm", "surprised"))
+    s.nar("On the table, there was bread, cake, cheese, and pie! Yum, yum!", ("fx", "sparkle", TB_X, TB_TOP - 40, {"at": "25%", "dur": 3.5, "r": 260}), ("pose", "cm", "cheer", {"at": "40%"}))
+    s.say("cm", "Wow! So much food! Thank you, cousin!", ("pose", "cm", "cheer"), ("hop", "cm", {"at": "35%"}))
+    s.nar("The two mice began to eat. Munch, munch, munch!", ("pose", "cm", "eat"), ("pose", "tm", "eat"), ("sfx", "munch", {"at": "45%"}), ("sfx", "munch", {"at": "70%"}), ("sfx", "munch", {"at": "92%"}), tail=0.4)
+
+    # ---------------------------------------------------------------- 6 the cat
+    s = t.scene("Meow! The cat!", "ballroom_day", mood="chase", title="Meow! The cat!")
+    s.prop("tbl", "picnic", TB_X, TB_Y, 1.0, bread=3, plates=1).prop("pie", "pie", TB_X + 160, TB_TOP + 2, 0.9)
+    s.actor("tm", "mouse", 470, TB_TOP, TM_K, face=1, zy=900, **TM).actor("cm", "mouse", 560, TB_TOP, TM_K, face=1, zy=900, **CM)
+    s.actor("cat", "cat", 1500, 660, 1.0, face=-1, **TCAT)
+    s.nar("But just then... a big cat came into the room!", ("pose", "cm", "eat"), ("pose", "tm", "eat"), ("walk", "cat", 1000, 660, {"at": "40%", "speed": 260}),
+          ("pose", "tm", "surprised", {"at": "60%"}), ("pose", "cm", "surprised", {"at": "60%"}))
+    s.say("cat", "Meow! I smell mice!", ("fx", "burst", 1000, 300, {"at": 0.0, "dur": 1.7, "text": "MEOW!", "color": "#E8832A"}), ("pose", "cat", "sly"),
+          ("pose", "cm", "scared"), ("pose", "tm", "scared"), ("fx", "mark", "cm", 0, {"at": 0.3, "dur": 1.6, "text": "!"}))
+    s.say("tm", "Run! Run! Hide!", ("pose", "tm", "scared"))
+    s.nar("The two mice ran and hid in a tiny hole in the wall. They were shaking!", ("walk", "tm", 120, TB_TOP, {"at": 0.1, "speed": 420, "pose": "run"}),
+          ("walk", "cm", 120, TB_TOP, {"at": 0.25, "speed": 420, "pose": "run"}), ("hide", "tm", {"at": "35%"}), ("hide", "cm", {"at": "42%"}),
+          ("walk", "cat", 700, 660, {"at": "30%", "speed": 200}), ("pose", "cat", "think", {"at": "70%"}))
+    s.say("cat", "Hmm... Nobody here. Meow.", ("pose", "cat", "shrug"), ("walk", "cat", 1500, 660, {"at": "60%", "speed": 240}), tail=0.5)
+
+    # ---------------------------------------------------------------- 7 the dog
+    s = t.scene("Woof! The dog!", "ballroom_day", mood="chase", title="Woof! The dog!")
+    s.prop("tbl", "picnic", TB_X, TB_Y, 1.0, bread=3, plates=1).prop("pie", "pie", TB_X + 160, TB_TOP + 2, 0.9)
+    s.actor("tm", "mouse", 120, TB_TOP, TM_K, face=1, zy=900, show=False, **TM).actor("cm", "mouse", 120, TB_TOP, TM_K, face=1, zy=900, show=False, **CM)
+    s.actor("dog", "dog", 1500, 660, 1.05, face=-1, **TDOG)
+    s.nar("The two mice crept back to the table, to eat a little more.", ("show", "tm", {"at": 0.1}), ("show", "cm", {"at": 0.2}),
+          ("walk", "tm", 470, TB_TOP, {"at": 0.2, "speed": 180}), ("walk", "cm", 560, TB_TOP, {"at": 0.35, "speed": 180}), ("pose", "cm", "eat", {"at": -0.6}), ("pose", "tm", "eat", {"at": -0.6}))
+    s.nar("But then, a big dog came running in! Woof, woof, woof! It was so noisy!", ("walk", "dog", 980, 660, {"at": "25%", "speed": 340, "pose": "run"}),
+          ("fx", "burst", 980, 300, {"at": "60%", "dur": 1.7, "text": "WOOF!", "color": "#8B5A2B"}), ("pose", "cm", "scared", {"at": "60%"}), ("pose", "tm", "scared", {"at": "60%"}),
+          ("fx", "burst", 640, 230, {"at": "85%", "dur": 1.5, "text": "noisy", "color": "#E2362F", "size": 0.6}))
+    s.nar("Back into the tiny hole they ran, as fast as they could!", ("walk", "tm", 120, TB_TOP, {"at": 0.1, "speed": 440, "pose": "run"}), ("walk", "cm", 120, TB_TOP, {"at": 0.2, "speed": 440, "pose": "run"}),
+          ("hide", "tm", {"at": "45%"}), ("hide", "cm", {"at": "52%"}), ("pose", "dog", "happy", {"at": "60%"}), ("walk", "dog", 1500, 660, {"at": "70%", "speed": 300}), tail=0.5)
+
+    # ---------------------------------------------------------------- 8 home sweet home
+    s = t.scene("I want to go home", "ballroom_day", mood="calm", title="I want to go home")
+    s.prop("tbl", "picnic", TB_X, TB_Y, 1.0, bread=3, plates=1)
+    s.actor("tm", "mouse", 470, TB_TOP, TM_K, face=1, zy=900, **TM).actor("cm", "mouse", 590, TB_TOP, TM_K, face=-1, zy=900, **CM)
+    s.say("cm", "Thank you, cousin. But I want to go home.", ("pose", "cm", "sad"), ("pose", "tm", "surprised"))
+    s.say("cm", "I would rather eat seeds in peace, than cake with a cat!", ("pose", "cm", "talk"))
+    s.say("tm", "I understand, cousin. Goodbye, and come again!", ("pose", "tm", "wave"), ("pose", "cm", "happy"), ("fx", "hearts", 530, 400, {"at": "40%", "dur": 2.6}), tail=0.5)
+
+    # ---------------------------------------------------------------- 9 back in the meadow
+    s = t.scene("Back in the meadow", "meadow_dusk", mood="calm", title="Back in the meadow")
+    s.prop("tree", "bigtree", 330, 610, 1.0).prop("bsk", "basket", 640, 676, 0.8)
+    s.actor("cm", "mouse", 1500, TM_Y, TM_K, face=-1, **CM)
+    s.nar("So the country mouse went back to her little home under the big tree.", ("walk", "cm", 560, TM_Y, {"fit": True}), ("pose", "cm", "happy", {"at": -0.5}))
+    s.nar("She ate her seeds and her corn, and she listened to the birds. It was quiet, and she was safe.", ("pose", "cm", "eat"), ("sfx", "munch", {"at": "30%"}),
+          ("fx", "notes", 640, 420, {"at": "50%", "dur": 3.0}), ("pose", "cm", "happy", {"at": "70%"}))
+    s.say("cm", "Home sweet home! There is no place like home!", ("pose", "cm", "cheer"), ("hop", "cm", {"at": "40%"}), ("fx", "hearts", "cm", 0, {"at": "30%", "dur": 3.0}),
+          ("fx", "sparkle", 560, 420, {"at": "30%", "dur": 3.0, "r": 200}), tail=0.6)
+
+    _outro(t, "Remember, little ones: a safe and happy home is better than all the cake in the world.", caption="There is no place like home!")
+    return t
+
+
 TALES = {"three-little-pigs": three_little_pigs, "tortoise-and-hare": tortoise_and_hare, "goldilocks": goldilocks,
          "red-riding-hood": red_riding_hood, "gingerbread-man": gingerbread_man, "three-billy-goats": three_billy_goats,
-         "enormous-turnip": enormous_turnip, "stone-soup": stone_soup, "magic-porridge-pot": magic_porridge_pot, "cinderella": cinderella, "snow-white": snow_white, "elves-and-shoemaker": elves_shoemaker, "princess-and-pea": princess_pea, "little-red-hen": little_red_hen, "lion-and-mouse": lion_and_mouse, "boy-who-cried-wolf": boy_who_cried_wolf, "wolf-seven-goats": wolf_seven_goats}
+         "enormous-turnip": enormous_turnip, "stone-soup": stone_soup, "magic-porridge-pot": magic_porridge_pot, "cinderella": cinderella, "snow-white": snow_white, "elves-and-shoemaker": elves_shoemaker, "princess-and-pea": princess_pea, "little-red-hen": little_red_hen, "lion-and-mouse": lion_and_mouse, "boy-who-cried-wolf": boy_who_cried_wolf, "wolf-seven-goats": wolf_seven_goats, "town-country-mouse": town_country_mouse}
 
 
 # ================================================================================================ voice casting
@@ -3301,6 +3420,7 @@ CASTING = {    # tale: {character id of the tale: type, or (type, pitch offset i
     "lion-and-mouse": {"lion": "lion", "mouse": "tiny", "fox": "fox", "hare": "hare", "bear": "bear"},
     "boy-who-cried-wolf": {"boy": "boy", "farmer": "grandpa", "granny": "granny", "mum": "woman"},
     "wolf-seven-goats": {"mama": "woman", "wolf": "wolf", "wolfs": "fakegranny", "k1": ("goat_little", 0), "k3": ("tiny", -12), "k5": ("goat_little", 12), "k7": "tiny"},
+    "town-country-mouse": {"cm": "tiny", "tm": ("girl", 14), "cat": "fox", "dog": "bear"},
 }
 
 

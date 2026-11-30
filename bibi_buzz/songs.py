@@ -1035,9 +1035,152 @@ def _rowboat(s):
 
 
 # ================================================================================================ the shelf
-SPECS = {"twinkle": TWINKLE, "oldmac": OLDMAC, "rainbowsheep": RAINBOWSHEEP, "rowboat": ROWBOAT}
-RECIPES = {"twinkle": _twinkle, "oldmac": _oldmac, "rainbowsheep": _rainbowsheep, "rowboat": _rowboat}
-QUEUE = ["twinkle", "oldmac", "rainbowsheep", "rowboat"]            # the order in which the songs come out (one a day: curriculum.py)
+# ================================================================================================ Bibi had a little lamb / Bibi'nin Küçük Kuzusu
+# The traditional tune of 'Mary had a little lamb' (public domain), C major, 4/4; Bibi takes Mary's place and a little white lamb follows her.
+_L1 = dict(notes="E4 D4 C4 D4 E4 E4 E4:2", chords="C:4 C:4")
+_L2 = dict(notes="D4 D4 D4:2 E4 G4 G4:2", chords="G:4 C:4")
+_L3 = dict(notes="E4 D4 C4 D4 E4 E4 E4 E4", chords="C:4 C:4")
+_L4 = dict(notes="D4 D4 E4 D4 C4:4", chords="G:4 C:4")
+
+LAMB = dict(
+    id="lamb",
+    title={"en": "Mary Had a Little Lamb (Bibi Version) | Kids Song & Nursery Rhyme | Bibi Buzz TV",
+           "tr": "Bibi'nin Küçük Kuzusu | Çocuk Şarkıları | Bebek Şarkıları | Bibi Buzz TV"},
+    blurb={
+        "en": "Sing along with Bibi, Pip, Mo and Lila! Bibi had a little lamb, its fleece was white as snow, and everywhere that Bibi went, the lamb "
+              "was sure to go. A gentle version of the classic nursery rhyme Mary Had a Little Lamb, with the words lighting up as we sing. "
+              "For babies, toddlers and preschoolers.",
+        "tr": "Bibi, Pip, Mo ve Lila ile birlikte söyleyelim! Bibi'nin bembeyaz bir kuzusu var; Bibi nereye giderse kuzu da peşinden koşuyor. "
+              "Sözleri şarkı söylenirken ekranda yanan, neşeli bir çocuk şarkısı. Bebekler, küçük çocuklar ve okul öncesi minikler için.",
+    },
+    tags={
+        "en": ["mary had a little lamb", "nursery rhymes", "kids songs", "sing along", "songs for kids", "baby songs", "toddler songs",
+               "children songs", "little lamb song", "Bibi Buzz TV"],
+        "tr": ["çocuk şarkıları", "bebek şarkıları", "kuzu şarkısı", "çocuk şarkısı", "birlikte söyleyelim", "okul öncesi şarkılar",
+               "türkçe çocuk şarkıları", "eğlenceli çocuk şarkıları", "Bibi Buzz TV"],
+    },
+    bpm=104, beats=4, shift={"en": -2, "tr": -5},
+    lines={
+        "A1": dict(en="Bi-bi had a lit-tle lamb", tr="Bi-bi'-nin bir ku-zu-su", **_L1),
+        "B1": dict(en="lit-tle lamb lit-tle lamb", tr="ku-zu-su ku-zu-su", **_L2),
+        "C1": dict(en="Bi-bi had a lit-tle lamb its", tr="Bi-bi'-nin bir ku-zu-su var", **_L3),
+        "D1": dict(en="fleece was white as snow", tr="yü-nü kar gi-bi", **_L4),
+        "A2": dict(en="Ev-ery-where that Bi-bi went", tr="Bi-bi ne-re-ye git-se", **_L1),
+        "B2": dict(en="Bi-bi went Bi-bi went", tr="ne-re-ye ne-re-ye", **_L2),
+        "C2": dict(en="Ev-ery-where that Bi-bi went the", tr="Bi-bi ne-re-ye git-se o", **_L3),
+        "D2": dict(en="lamb was sure to go", tr="ku-zu da ko-şar", **_L4),
+        "A3": dict(en="Fol-lowed Bi-bi out to play", tr="Bi-bi'-yle oy-na-ma-ya", **_L1),
+        "B3": dict(en="out to play out to play", tr="o-yu-na o-yu-na", **_L2),
+        "C3": dict(en="Fol-lowed Bi-bi out to play the", tr="Bi-bi'-yle oy-na-ma-ya gel", **_L3),
+        "D3": dict(en="friends all laughed hoo-ray", tr="hep bir-den ya-şa", **_L4),
+        "A4": dict(en="Hop and skip and dance a-round", tr="Hop-la zıp-la dö-ne-lim", **_L1),
+        "B4": dict(en="dance a-round dance a-round", tr="dö-ne-lim dö-ne-lim", **_L2),
+        "C4": dict(en="Hop and skip and dance a-round the", tr="Hop-la zıp-la dö-ne-lim bak", **_L3),
+        "D4": dict(en="lamb loves Bi-bi so", tr="ku-zu çok mut-lu", **_L4),
+    },
+    form=[
+        dict(name="Intro", mode="inst", lines=["A1", "B1"], style=dict(lead="glock", lead_gain=0.5, chords="strum", chord_gain=1.0, drums="none")),
+        dict(name="Verse 1a", lines=["A1", "B1"], style=_SING),
+        dict(name="Verse 1b", lines=["C1", "D1"], style=_SING),
+        dict(name="Verse 2a", lines=["A2", "B2"], style=_SING),
+        dict(name="Verse 2b", lines=["C2", "D2"], style=_SING),
+        dict(name="Dance a", mode="inst", lines=["A1", "B1"], style=_DANCE),
+        dict(name="Dance b", mode="inst", lines=["C1", "D1"], style=_DANCE),
+        dict(name="Verse 3a", lines=["A3", "B3"], style=_TOGETHER),
+        dict(name="Verse 3b", lines=["C3", "D3"], style=_TOGETHER),
+        dict(name="Verse 4a", lines=["A4", "B4"], style=_TOGETHER),
+        dict(name="Verse 4b", lines=["C4", "D4"], style=_TOGETHER),
+        dict(name="Verse 5a", lines=["A1", "B1"], style=_SOFT),
+        dict(name="Verse 5b", lines=["C1", "D1"], style=_SOFT),
+        dict(name="Outro", mode="inst", lines=["D1"], post=4, style=dict(lead="glock", lead_gain=0.5, chords="pad", chord_gain=1.0, drums="none")),
+    ],
+    cover={lg: dict(bg="meadow_open", title=("BIBI HAD A", "LITTLE LAMB") if lg == "en" else ("BİBİ'NİN", "KÜÇÜK KUZUSU"),
+                    size=104 if lg == "en" else 96, gap=106 if lg == "en" else 100,
+                    sub="Sing along with Bibi Buzz TV" if lg == "en" else "Bibi Buzz TV ile şarkı söyle", props=[],
+                    actors=[("bibi", "bibi", 330, 706, 1.75, 1, "idle", {}), ("sheep", "sheep", 640, 716, 1.85, -1, "happy", dict(wool="#FFFFFF")),
+                            ("pip", "pip", 130, 714, 1.4, 1, "idle", {}), ("mo", "mo", 960, 714, 1.4, -1, "idle", {}),
+                            ("lila", "lila", 1150, 708, 1.55, -1, "idle", {})], fx=[])
+           for lg in ("en", "tr")},
+)
+
+
+def _lamb(s):
+    """The pictures of 'Bibi had a little lamb': Bibi and her white lamb walk through the meadow, the farm and the river side; the friends join in."""
+    S, en = s.sections, s.lang == "en"
+    movers = ALL4 + ("lamb",)
+
+    def cast(sc, bg_x=(150, 395, 885, 1130), lamb_x=640, y=566, k=1.35, lk=1.7):
+        for w, x, f, d in zip(FAMILY, bg_x, (1, 1, -1, -1), (-6, 4, 4, -6)):
+            sc.actor(w, w, x, y + d, k, face=f)
+        sc.actor("lamb", "sheep", lamb_x, y + 6, lk, face=-1, wool="#FFFFFF")
+
+    def notes(sec):
+        return [_fx("notes", 100, 520, 0.0, sec["dur"]), _fx("notes", 1180, 520, 0.8, sec["dur"])]
+
+    def baa(sec, n=2):
+        return [("hop", "lamb", {"at": t}) for t in s.beat_times(sec, 4.0, 3.0)][:n * 4]
+
+    # ---- intro: the title card, Bibi and the lamb hop together
+    sec = S[0]
+    sc = s.scene_for(0, "meadow_open", mood="title", drift=0.0, clouds=False)
+    cast(sc, y=612, k=1.15, lk=1.15)
+    title = ("BIBI HAD A", "LITTLE LAMB") if en else ("BİBİ'NİN", "KÜÇÜK KUZUSU")
+    sub = "Sing along with Bibi Buzz TV" if en else "Bibi Buzz TV ile şarkı söyle"
+    s.finish_scene(sc, dancers=movers, hop=1.0, hop_mode="wave", extra=[
+        ("fx", "title", 0, 0, {"at": 0.0, "dur": sec["dur"], "lines": title, "sub": sub, "top": 84, "size": 104 if en else 96, "gap": 108 if en else 100,
+                               "pill": 38, "sfx": False}),
+        _fx("sparkle", 640, 440, 0.4, sec["dur"], r=330), ("sfx", "tada", {"at": 0.0})] + notes(sec))
+
+    plan = [  # (section, background, singers, hop mode, extra fx)
+        (1, "meadow_open", ("bibi", "bibi"), "wave", "hearts"),
+        (2, "meadow_open", ("bibi", ALL4), "wave", "sparkle"),
+        (3, "farm", ("pip", "mo"), "wave", "notes"),
+        (4, "farm_open", (("pip", "mo"), ALL4), "all", "hearts"),
+        (7, "river", ("lila", "bibi"), "wave", "notes"),
+        (8, "river", (("lila", "bibi"), ALL4), "all", "confetti"),
+        (9, "meadow_dawn", (ALL4,), "all", "sparkle"),
+        (10, "meadow_dawn", (ALL4,), "all", "confetti"),
+        (11, "sunset", ("bibi", ALL4), "wave", "hearts"),
+        (12, "sunset", (ALL4,), "wave", "sparkle"),
+    ]
+    for si, bg, singers, mode, kind in plan:
+        sec = S[si]
+        sc = s.scene_for(si, bg, drift=0.03)
+        cast(sc)
+        if kind == "confetti":
+            fx = [_fx("confetti", 0, 0, 0.0, sec["dur"]), ("sfx", "cheer", {"at": 0.0})]
+        elif kind == "notes":
+            fx = notes(sec)
+        elif kind == "hearts":
+            fx = [_fx("hearts", 640, 360, 0.5, sec["dur"]), _fx("hearts", 300, 380, 1.2, sec["dur"])]
+        else:
+            fx = [_fx("sparkle", 640, 300, 0.0, sec["dur"], r=380)]
+        s.finish_scene(sc, singers=singers, dancers=movers, hop=2.0 if mode == "wave" else 1.0, hop_mode=mode, cam=(640, 345, 1.08), extra=fx + baa(sec))
+
+    # ---- the dance: everybody hops, the camera pumps
+    for si, bg in ((5, "ballroom_day"), (6, "meadow_open")):
+        sec = S[si]
+        sc = s.scene_for(si, bg, drift=0.0, clouds=False)
+        cast(sc, y=562, k=1.4, lk=1.8)
+        s.finish_scene(sc, dancers=movers, hop=1.0, hop_mode="all", side=40, extra=_bar_pumps(s, sec) + [
+            _fx("confetti", 0, 0, 0.0, sec["dur"]), ("sfx", "cheer", {"at": 0.0})] + notes(sec))
+
+    # ---- outro: thank you, like and subscribe
+    sec = S[13]
+    sc = s.scene_for(13, "meadow_open", drift=0.0)
+    cast(sc, y=606, k=1.1, lk=1.2)
+    like, sub_t = 1.7, 3.0
+    caption = "Like and subscribe for more songs!" if en else "Daha fazla şarkı için beğen ve abone ol!"
+    s.finish_scene(sc, dancers=movers, hop=2.0, hop_mode="all", extra=[
+        _fx("confetti", 0, 0, sub_t, sec["dur"]), ("fx", "cta", 640, 215, {"at": 0.0, "dur": sec["dur"], "like": like, "sub": sub_t, "sfx": False}),
+        _fx("caption", 0, 0, 0.3, sec["dur"], text=caption), _fx("hearts", 300, 380, 1.0, sec["dur"]), _fx("hearts", 980, 380, 1.4, sec["dur"]),
+        ("sfx", "pop", {"at": 0.05}), ("sfx", "ding", {"at": like + 0.05}), ("sfx", "pop", {"at": like}),
+        ("sfx", "ding", {"at": sub_t + 0.05}), ("sfx", "pop", {"at": sub_t}), ("sfx", "sparkle", {"at": sub_t + 0.1})])
+
+
+SPECS = {"twinkle": TWINKLE, "oldmac": OLDMAC, "rainbowsheep": RAINBOWSHEEP, "rowboat": ROWBOAT, "lamb": LAMB}
+RECIPES = {"twinkle": _twinkle, "oldmac": _oldmac, "rainbowsheep": _rainbowsheep, "rowboat": _rowboat, "lamb": _lamb}
+QUEUE = ["twinkle", "oldmac", "rainbowsheep", "rowboat", "lamb"]            # the order in which the songs come out (one a day: curriculum.py)
 
 
 def build(key, lang="en"):

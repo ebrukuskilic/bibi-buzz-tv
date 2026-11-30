@@ -87,8 +87,8 @@ def weekly_day(day, manifest, out_dir, ffmpeg, failures):
 
 
 def compile_day(day, manifest, out_dir, ffmpeg, failures):
-    """From curriculum.MIX_DAY on: the day's lessons (dNNN-L*) leave the upload list (manifest "parts") and are joined, with the
-    English tale, into the compilation dNNN-C1 (bibi_buzz/compilation.py), whose cover is the cover of the first lesson."""
+    """From curriculum.MIX_DAY on: the day's lessons (dNNN-L*) leave the upload list (manifest "parts") and are joined (without the
+    fairy tale: tales stay separate videos) into the compilation dNNN-C1 (bibi_buzz/compilation.py), whose cover is the cover of the first lesson."""
     import shutil
     from bibi_buzz import compilation as CO
     parts = {p["id"]: p for p in manifest.get("parts", [])}
@@ -102,7 +102,7 @@ def compile_day(day, manifest, out_dir, ffmpeg, failures):
     if any(v["id"].endswith("-C1") for v in keep):
         return
     lessons = [p for p in manifest["parts"] if os.path.exists(os.path.join(out_dir, p["file"]))]
-    tale = [v for v in keep if v["id"].endswith("-T1") and os.path.exists(os.path.join(out_dir, v["file"]))]
+    tale = []                       # (30 Nov 2026) the channel owner wants the learning videos apart from the fairy tales: no tale in the compilation
     if len(lessons) < 2:
         failures.append((f"d{day:03d}-C1", "not enough lessons for the compilation"))
         return

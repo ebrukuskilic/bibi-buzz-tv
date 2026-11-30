@@ -1178,9 +1178,137 @@ def _lamb(s):
         ("sfx", "ding", {"at": sub_t + 0.05}), ("sfx", "pop", {"at": sub_t}), ("sfx", "sparkle", {"at": sub_t + 0.1})])
 
 
-SPECS = {"twinkle": TWINKLE, "oldmac": OLDMAC, "rainbowsheep": RAINBOWSHEEP, "rowboat": ROWBOAT, "lamb": LAMB}
-RECIPES = {"twinkle": _twinkle, "oldmac": _oldmac, "rainbowsheep": _rainbowsheep, "rowboat": _rowboat, "lamb": _lamb}
-QUEUE = ["twinkle", "oldmac", "rainbowsheep", "rowboat", "lamb"]            # the order in which the songs come out (one a day: curriculum.py)
+# ================================================================================================ head, shoulders, knees and toes / baş omuz diz ayak
+# The traditional action song (public domain words) on the tune of 'London Bridge' (public domain), C major, 4/4. Every body part pops up as a
+# big word when it is sung, so the children can point along; a second verse adds clapping, stamping and jumping.
+_H1 = dict(notes="G4:1.5 A4:0.5 G4 F4 E4 F4 G4:2", chords="C:4 G:2 C:2")
+_H2 = dict(notes="D4 E4 F4:2 E4 F4 G4:2", chords="G:4 C:4")
+_H4 = dict(notes="D4 D4 G4 G4 E4 D4 C4:2", chords="G:4 C:4")
+HEAD_WORDS = {"head": "HEAD", "shoulders": "SHOULDERS", "knees": "KNEES", "toes": "TOES", "eyes": "EYES", "ears": "EARS", "mouth": "MOUTH",
+              "nose": "NOSE", "clap": "CLAP!", "stamp": "STAMP!", "jump": "JUMP!", "touch": "NOSE",
+              "baş": "BAŞ", "omuz": "OMUZ", "diz": "DİZ", "ayak": "AYAK", "göz": "GÖZ", "kulak": "KULAK", "ağız": "AĞIZ", "burun": "BURUN",
+              "çırp": "ÇIRP!", "vur": "VUR!", "zıpla": "ZIPLA!", "burnunu": "BURUN"}
+HEAD_COLORS = ["#E2362F", "#F28C28", "#3DB54A", "#3E8EDE", "#8E5BD6", "#FF7FB5"]
+
+HEADSHOULDERS = dict(
+    id="headshoulders",
+    title={"en": "Head, Shoulders, Knees and Toes | Body Parts Song | Kids Songs & Nursery Rhymes | Bibi Buzz TV",
+           "tr": "Baş Omuz Diz Ayak | Vücudumuzu Öğreniyoruz | Çocuk Şarkıları | Bibi Buzz TV"},
+    blurb={
+        "en": "Sing and move along with Bibi, Pip, Mo and Lila! Head, shoulders, knees and toes, eyes and ears and mouth and nose. Point to every body part "
+              "as the big words pop up, then clap your hands, stamp your feet and jump up high! A fun action song to learn body parts, for babies, toddlers "
+              "and preschoolers.",
+        "tr": "Bibi, Pip, Mo ve Lila ile birlikte söyle ve hareket et! Baş, omuz, diz, ayak; göz, kulak, ağız, burun. Ekranda beliren her vücut bölümünü "
+              "göster, sonra ellerini çırp, ayaklarını vur ve zıpla! Vücudumuzu öğreten hareketli, eğlenceli bir çocuk şarkısı. Bebekler, küçük çocuklar ve "
+              "okul öncesi minikler için.",
+    },
+    tags={
+        "en": ["head shoulders knees and toes", "body parts song", "action songs for kids", "nursery rhymes", "kids songs", "learn body parts",
+               "toddler songs", "preschool songs", "sing along", "Bibi Buzz TV"],
+        "tr": ["baş omuz diz ayak", "baş omuz diz ayak şarkısı", "vücudumuzu öğreniyoruz", "çocuk şarkıları", "bebek şarkıları", "hareketli çocuk şarkıları",
+               "okul öncesi şarkılar", "türkçe çocuk şarkıları", "Bibi Buzz TV"],
+    },
+    bpm=108, beats=4, shift={"en": -2, "tr": -5},
+    lines={
+        "A1": dict(en="Head and shoul-ders knees and toes", tr="Baş o-muz diz ve a-yak", **_H1),
+        "B1": dict(en="knees and toes knees and toes", tr="diz a-yak diz a-yak", **_H2),
+        "C1": dict(en="Head and shoul-ders knees and toes", tr="Baş o-muz diz ve a-yak", **_H1),
+        "D1": dict(en="Eyes and ears and mouth and nose", tr="Göz ku-lak a-ğız bu-run", **_H4),
+        "A2": dict(en="Clap your hands and stamp your feet", tr="El-le-ri çırp a-yak vur", **_H1),
+        "B2": dict(en="stamp your feet stamp your feet", tr="a-yak vur a-yak vur", **_H2),
+        "C2": dict(en="Clap your hands and stamp your feet", tr="El-le-ri çırp a-yak vur", **_H1),
+        "D2": dict(en="Jump up high and touch your nose", tr="Zıp-la hop bur-nu-nu tut", **_H4),
+    },
+    form=[
+        dict(name="Intro", mode="inst", lines=["A1", "B1"], style=dict(lead="glock", lead_gain=0.5, chords="strum", chord_gain=1.0, drums="none")),
+        dict(name="Verse 1a", lines=["A1", "B1"], style=_SING),
+        dict(name="Verse 1b", lines=["C1", "D1"], style=_SING),
+        dict(name="Verse 2a", lines=["A1", "B1"], style=_TOGETHER),
+        dict(name="Verse 2b", lines=["C1", "D1"], style=_TOGETHER),
+        dict(name="Verse 3a", lines=["A2", "B2"], style=_TOGETHER),
+        dict(name="Verse 3b", lines=["C2", "D2"], style=_TOGETHER),
+        dict(name="Dance a", mode="inst", lines=["A1", "B1"], style=_DANCE),
+        dict(name="Dance b", mode="inst", lines=["C1", "D1"], style=_DANCE),
+        dict(name="Verse 4a", lines=["A1", "B1"], style=_SOFT),
+        dict(name="Verse 4b", lines=["C1", "D1"], style=_SOFT),
+        dict(name="Verse 5a", lines=["A1", "B1"], style=_TOGETHER),
+        dict(name="Verse 5b", lines=["C1", "D1"], style=_TOGETHER),
+        dict(name="Outro", mode="inst", lines=["D1"], post=4, style=dict(lead="glock", lead_gain=0.5, chords="pad", chord_gain=1.0, drums="none")),
+    ],
+    cover={lg: dict(bg="meadow_open", title=("HEAD, SHOULDERS,", "KNEES AND TOES") if lg == "en" else ("BAŞ OMUZ", "DİZ AYAK"),
+                    size=100 if lg == "en" else 110, gap=104 if lg == "en" else 112,
+                    sub="Sing along with Bibi Buzz TV" if lg == "en" else "Bibi Buzz TV ile şarkı söyle", props=[],
+                    actors=[("pip", "pip", 210, 714, 1.45, 1, "cheer", {}), ("bibi", "bibi", 500, 706, 1.75, 1, "cheer", {}),
+                            ("mo", "mo", 790, 714, 1.45, -1, "cheer", {}), ("lila", "lila", 1070, 708, 1.6, -1, "cheer", {})], fx=[])
+           for lg in ("en", "tr")},
+)
+
+
+def _headshoulders(s):
+    """Head, shoulders, knees and toes: the four friends sing and hop; every body part word pops up big while it is sung."""
+    S, en = s.sections, s.lang == "en"
+
+    def cast(sc, xs=(170, 450, 830, 1110), y=566, k=1.4):
+        for w, x, f, d in zip(FAMILY, xs, (1, 1, -1, -1), (-6, 4, 4, -6)):
+            sc.actor(w, w, x, y + d, k, face=f)
+
+    def words(si, sec):
+        out, n = [], 0
+        for it in sec["items"]:
+            for (plain, a, b) in s.word_spans(sec, it):
+                big = HEAD_WORDS.get(plain)
+                if big:
+                    out.append(("fx", "burst", 640, 250 + 26 * (n % 2), {"at": max(0.0, a - 0.05), "dur": 0.85, "text": big,
+                                                                       "color": HEAD_COLORS[n % len(HEAD_COLORS)], "size": 0.9, "sfx": False}))
+                    n += 1
+        return out
+
+    sec = S[0]
+    sc = s.scene_for(0, "meadow_open", mood="title", drift=0.0, clouds=False)
+    cast(sc, y=612, k=1.15)
+    title = ("HEAD, SHOULDERS,", "KNEES AND TOES") if en else ("BAŞ OMUZ", "DİZ AYAK")
+    sub = "Sing along with Bibi Buzz TV" if en else "Bibi Buzz TV ile şarkı söyle"
+    s.finish_scene(sc, dancers=ALL4, hop=1.0, hop_mode="wave", extra=[
+        ("fx", "title", 0, 0, {"at": 0.0, "dur": sec["dur"], "lines": title, "sub": sub, "top": 84, "size": 100 if en else 110, "gap": 106 if en else 112,
+                               "pill": 38, "sfx": False}),
+        _fx("sparkle", 640, 440, 0.4, sec["dur"], r=330), ("sfx", "tada", {"at": 0.0}), _fx("notes", 100, 520, 0.0, sec["dur"]), _fx("notes", 1180, 520, 0.8, sec["dur"])])
+
+    plan = [(1, "meadow_open", ("bibi", "bibi"), "wave"), (2, "meadow_open", ("bibi", ALL4), "wave"),
+            (3, "farm_open", (ALL4,), "all"), (4, "farm_open", (ALL4,), "all"),
+            (5, "river", (ALL4,), "all"), (6, "river", (ALL4,), "all"),
+            (9, "meadow_dawn", ("lila", "mo"), "wave"), (10, "meadow_dawn", ("pip", ALL4), "wave"),
+            (11, "sunset", (ALL4,), "all"), (12, "sunset", (ALL4,), "all")]
+    for si, bg, singers, mode in plan:
+        sec = S[si]
+        sc = s.scene_for(si, bg, drift=0.03)
+        cast(sc)
+        extra = words(si, sec)
+        if si in (5, 6, 11, 12):
+            extra += [_fx("confetti", 0, 0, 0.0, sec["dur"])]
+        s.finish_scene(sc, singers=singers, dancers=ALL4, hop=1.0 if mode == "all" else 2.0, hop_mode=mode, cam=(640, 345, 1.06), lyrics_y=650, extra=extra)
+
+    for si, bg in ((7, "ballroom_day"), (8, "meadow_open")):
+        sec = S[si]
+        sc = s.scene_for(si, bg, drift=0.0, clouds=False)
+        cast(sc, y=562, k=1.45)
+        s.finish_scene(sc, dancers=ALL4, hop=1.0, hop_mode="all", side=40, extra=_bar_pumps(s, sec) + [
+            _fx("confetti", 0, 0, 0.0, sec["dur"]), ("sfx", "cheer", {"at": 0.0}), _fx("notes", 100, 520, 0.0, sec["dur"]), _fx("notes", 1180, 520, 0.8, sec["dur"])])
+
+    sec = S[13]
+    sc = s.scene_for(13, "meadow_open", drift=0.0)
+    cast(sc, y=606, k=1.1)
+    like, sub_t = 1.7, 3.0
+    caption = "Like and subscribe for more songs!" if en else "Daha fazla şarkı için beğen ve abone ol!"
+    s.finish_scene(sc, dancers=ALL4, hop=2.0, hop_mode="all", extra=[
+        _fx("confetti", 0, 0, sub_t, sec["dur"]), ("fx", "cta", 640, 215, {"at": 0.0, "dur": sec["dur"], "like": like, "sub": sub_t, "sfx": False}),
+        _fx("caption", 0, 0, 0.3, sec["dur"], text=caption), _fx("hearts", 300, 380, 1.0, sec["dur"]), _fx("hearts", 980, 380, 1.4, sec["dur"]),
+        ("sfx", "pop", {"at": 0.05}), ("sfx", "ding", {"at": like + 0.05}), ("sfx", "pop", {"at": like}),
+        ("sfx", "ding", {"at": sub_t + 0.05}), ("sfx", "pop", {"at": sub_t}), ("sfx", "sparkle", {"at": sub_t + 0.1})])
+
+
+SPECS = {"twinkle": TWINKLE, "oldmac": OLDMAC, "rainbowsheep": RAINBOWSHEEP, "rowboat": ROWBOAT, "lamb": LAMB, "headshoulders": HEADSHOULDERS}
+RECIPES = {"twinkle": _twinkle, "oldmac": _oldmac, "rainbowsheep": _rainbowsheep, "rowboat": _rowboat, "lamb": _lamb, "headshoulders": _headshoulders}
+QUEUE = ["twinkle", "oldmac", "rainbowsheep", "rowboat", "lamb", "headshoulders"]            # the order in which the songs come out (one a day: curriculum.py)
 
 
 def build(key, lang="en"):

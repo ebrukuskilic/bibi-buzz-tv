@@ -1308,10 +1308,10 @@ def _headshoulders(s):
 # ================================================================================================ if you're happy and you know it / mutluysan ellerini çırp
 # The traditional action song (public domain), C major, 4/4: after 'clap your hands' / 'stomp your feet' / 'shout hooray' the music leaves room
 # and the friends clap (pop pop), stomp (thud thud) or cheer, so the children do it with them.
-_Y1 = dict(notes="G4:0.5 G4:0.5 C5 C5 C5 C5 C5:0.5 C5:0.5 B4 C5 D5:4", chords="C:4 C:4 G:4")
-_Y2 = dict(notes="G4:0.5 G4:0.5 D5 D5 D5 D5 D5:0.5 D5:0.5 C5 D5 E5:4", chords="G:4 G:4 C:4")
+_Y1 = dict(notes="G4:0.5 G4:0.5 C5 C5 C5 C5 C5:0.5 C5:0.5 B4 C5 D5:2 r:2", chords="C:4 C:4 G:4")
+_Y2 = dict(notes="G4:0.5 G4:0.5 D5 D5 D5 D5 D5:0.5 D5:0.5 C5 D5 E5:2 r:2", chords="G:4 G:4 C:4")
 _Y3 = dict(notes="E5:0.5 E5:0.5 F5 F5 F5 F5 D5 D5 E5 E5 E5 E5 C5 C5 D5 D5:2", chords="F:4 G:4 C:4 G:4")
-_Y4 = dict(notes="D5:0.5 D5:0.5 C5 C5 B4 B4 A4:0.5 A4:0.5 B4 B4 C5:4", chords="G:4 G:4 C:4")
+_Y4 = dict(notes="D5:0.5 D5:0.5 C5 C5 B4 B4 A4:0.5 A4:0.5 B4 B4 C5:2 r:2", chords="G:4 G:4 C:4")
 HAPPY_ACT = {"hands": ("clap", "CLAP! CLAP!"), "feet": ("stomp", "STOMP! STOMP!"), "ray": ("cheer", "HOORAY!"),
              "çırp": ("clap", "ÇAT! ÇAT!"), "vur": ("stomp", "GÜM! GÜM!"), "yaşa": ("cheer", "YAŞASIN!")}
 
@@ -1386,7 +1386,7 @@ def _happy(s):
             if not hit:
                 continue
             kind, big = hit
-            t1, t2 = b + 0.08, b + 0.08 + s.beat
+            t1, t2 = b + 0.02, b + 0.02 + s.beat               # in the two-beat rest after the line
             out.append(("fx", "burst", 640, 260, {"at": t1, "dur": 1.5, "text": big, "color": {"clap": "#E2362F", "stomp": "#3E8EDE", "cheer": "#3DB54A"}[kind],
                                                   "size": 0.85, "sfx": False}))
             out += [("hop", w, {"at": t1}) for w in FAMILY]

@@ -1143,8 +1143,15 @@ def _lamb(s):
         (11, "sunset", ("bibi", ALL4), "wave", "hearts"),
         (12, "sunset", (ALL4,), "wave", "sparkle"),
     ]
-    for si, bg, singers, mode, kind in plan:
+    dance = {5: "ballroom_day", 6: "meadow_open"}
+    for si, bg, singers, mode, kind in sorted(plan + [(k, v, None, None, "dance") for k, v in dance.items()]):
         sec = S[si]
+        if kind == "dance":
+            sc = s.scene_for(si, bg, drift=0.0, clouds=False)
+            cast(sc, y=562, k=1.4, lk=1.8)
+            s.finish_scene(sc, dancers=movers, hop=1.0, hop_mode="all", side=40, extra=_bar_pumps(s, sec) + [
+                _fx("confetti", 0, 0, 0.0, sec["dur"]), ("sfx", "cheer", {"at": 0.0})] + notes(sec))
+            continue
         sc = s.scene_for(si, bg, drift=0.03)
         cast(sc)
         if kind == "confetti":
@@ -1156,14 +1163,6 @@ def _lamb(s):
         else:
             fx = [_fx("sparkle", 640, 300, 0.0, sec["dur"], r=380)]
         s.finish_scene(sc, singers=singers, dancers=movers, hop=2.0 if mode == "wave" else 1.0, hop_mode=mode, cam=(640, 345, 1.08), extra=fx + baa(sec))
-
-    # ---- the dance: everybody hops, the camera pumps
-    for si, bg in ((5, "ballroom_day"), (6, "meadow_open")):
-        sec = S[si]
-        sc = s.scene_for(si, bg, drift=0.0, clouds=False)
-        cast(sc, y=562, k=1.4, lk=1.8)
-        s.finish_scene(sc, dancers=movers, hop=1.0, hop_mode="all", side=40, extra=_bar_pumps(s, sec) + [
-            _fx("confetti", 0, 0, 0.0, sec["dur"]), ("sfx", "cheer", {"at": 0.0})] + notes(sec))
 
     # ---- outro: thank you, like and subscribe
     sec = S[13]
@@ -1278,21 +1277,21 @@ def _headshoulders(s):
             (5, "river", (ALL4,), "all"), (6, "river", (ALL4,), "all"),
             (9, "meadow_dawn", ("lila", "mo"), "wave"), (10, "meadow_dawn", ("pip", ALL4), "wave"),
             (11, "sunset", (ALL4,), "all"), (12, "sunset", (ALL4,), "all")]
-    for si, bg, singers, mode in plan:
+    dance = {7: "ballroom_day", 8: "meadow_open"}
+    for si, bg, singers, mode in sorted(plan + [(k, v, None, "dance") for k, v in dance.items()]):
         sec = S[si]
+        if mode == "dance":
+            sc = s.scene_for(si, bg, drift=0.0, clouds=False)
+            cast(sc, y=562, k=1.45)
+            s.finish_scene(sc, dancers=ALL4, hop=1.0, hop_mode="all", side=40, extra=_bar_pumps(s, sec) + [
+                _fx("confetti", 0, 0, 0.0, sec["dur"]), ("sfx", "cheer", {"at": 0.0}), _fx("notes", 100, 520, 0.0, sec["dur"]), _fx("notes", 1180, 520, 0.8, sec["dur"])])
+            continue
         sc = s.scene_for(si, bg, drift=0.03)
         cast(sc)
         extra = words(si, sec)
         if si in (5, 6, 11, 12):
             extra += [_fx("confetti", 0, 0, 0.0, sec["dur"])]
         s.finish_scene(sc, singers=singers, dancers=ALL4, hop=1.0 if mode == "all" else 2.0, hop_mode=mode, cam=(640, 345, 1.06), lyrics_y=650, extra=extra)
-
-    for si, bg in ((7, "ballroom_day"), (8, "meadow_open")):
-        sec = S[si]
-        sc = s.scene_for(si, bg, drift=0.0, clouds=False)
-        cast(sc, y=562, k=1.45)
-        s.finish_scene(sc, dancers=ALL4, hop=1.0, hop_mode="all", side=40, extra=_bar_pumps(s, sec) + [
-            _fx("confetti", 0, 0, 0.0, sec["dur"]), ("sfx", "cheer", {"at": 0.0}), _fx("notes", 100, 520, 0.0, sec["dur"]), _fx("notes", 1180, 520, 0.8, sec["dur"])])
 
     sec = S[13]
     sc = s.scene_for(13, "meadow_open", drift=0.0)
@@ -1306,9 +1305,142 @@ def _headshoulders(s):
         ("sfx", "ding", {"at": sub_t + 0.05}), ("sfx", "pop", {"at": sub_t}), ("sfx", "sparkle", {"at": sub_t + 0.1})])
 
 
-SPECS = {"twinkle": TWINKLE, "oldmac": OLDMAC, "rainbowsheep": RAINBOWSHEEP, "rowboat": ROWBOAT, "lamb": LAMB, "headshoulders": HEADSHOULDERS}
-RECIPES = {"twinkle": _twinkle, "oldmac": _oldmac, "rainbowsheep": _rainbowsheep, "rowboat": _rowboat, "lamb": _lamb, "headshoulders": _headshoulders}
-QUEUE = ["twinkle", "oldmac", "rainbowsheep", "rowboat", "lamb", "headshoulders"]            # the order in which the songs come out (one a day: curriculum.py)
+# ================================================================================================ if you're happy and you know it / mutluysan ellerini çırp
+# The traditional action song (public domain), C major, 4/4: after 'clap your hands' / 'stomp your feet' / 'shout hooray' the music leaves room
+# and the friends clap (pop pop), stomp (thud thud) or cheer, so the children do it with them.
+_Y1 = dict(notes="G4:0.5 G4:0.5 C5 C5 C5 C5 C5:0.5 C5:0.5 B4 C5 D5:4", chords="C:4 C:4 G:4")
+_Y2 = dict(notes="G4:0.5 G4:0.5 D5 D5 D5 D5 D5:0.5 D5:0.5 C5 D5 E5:4", chords="G:4 G:4 C:4")
+_Y3 = dict(notes="E5:0.5 E5:0.5 F5 F5 F5 F5 D5 D5 E5 E5 E5 E5 C5 C5 D5 D5:2", chords="F:4 G:4 C:4 G:4")
+_Y4 = dict(notes="D5:0.5 D5:0.5 C5 C5 B4 B4 A4:0.5 A4:0.5 B4 B4 C5:4", chords="G:4 G:4 C:4")
+HAPPY_ACT = {"hands": ("clap", "CLAP! CLAP!"), "feet": ("stomp", "STOMP! STOMP!"), "ray": ("cheer", "HOORAY!"),
+             "çırp": ("clap", "ÇAT! ÇAT!"), "vur": ("stomp", "GÜM! GÜM!"), "yaşa": ("cheer", "YAŞASIN!")}
+
+HAPPY = dict(
+    id="happy",
+    title={"en": "If You're Happy and You Know It | Action Song for Kids | Kids Songs & Nursery Rhymes | Bibi Buzz TV",
+           "tr": "Mutluysan Ellerini Çırp | Hareketli Çocuk Şarkısı | Bebek Şarkıları | Bibi Buzz TV"},
+    blurb={
+        "en": "If you're happy and you know it, clap your hands! Sing and move along with Bibi, Pip, Mo and Lila: clap your hands, stomp your feet and shout "
+              "hooray! A fun action song about feelings and moving our bodies, with the words lighting up as we sing. For babies, toddlers and preschoolers.",
+        "tr": "Mutluysan ve biliyorsan ellerini çırp! Bibi, Pip, Mo ve Lila ile birlikte söyle ve hareket et: ellerini çırp, ayaklarını vur ve yaşasın diye "
+              "bağır! Duygular ve hareket üzerine neşeli bir çocuk şarkısı; sözler şarkı söylenirken ekranda yanıyor. Bebekler, küçük çocuklar ve okul öncesi "
+              "minikler için.",
+    },
+    tags={
+        "en": ["if you're happy and you know it", "action songs for kids", "clap your hands song", "nursery rhymes", "kids songs", "feelings song",
+               "toddler songs", "preschool songs", "sing along", "Bibi Buzz TV"],
+        "tr": ["mutluysan ellerini çırp", "ellerini çırp şarkısı", "hareketli çocuk şarkıları", "çocuk şarkıları", "bebek şarkıları", "duygular şarkısı",
+               "okul öncesi şarkılar", "türkçe çocuk şarkıları", "Bibi Buzz TV"],
+    },
+    bpm=112, beats=4, shift={"en": -3, "tr": -6},
+    lines={
+        "A1": dict(en="If you're hap-py and you know it clap your hands", tr="Mut-luy-san bi-li-yor-san el-le-ri çırp", **_Y1),
+        "B1": dict(en="If you're hap-py and you know it clap your hands", tr="Mut-luy-san bi-li-yor-san el-le-ri çırp", **_Y2),
+        "C0": dict(en="If you're hap-py and you know it then your face will sure-ly show it", tr="Mut-luy-san bi-li-yor-san ha-di yü-zün de gü-lüm-se-sin", **_Y3),
+        "D1": dict(en="If you're hap-py and you know it clap your hands", tr="Mut-luy-san bi-li-yor-san el-le-ri çırp", **_Y4),
+        "A2": dict(en="If you're hap-py and you know it stomp your feet", tr="Mut-luy-san bi-li-yor-san a-yak-la vur", **_Y1),
+        "B2": dict(en="If you're hap-py and you know it stomp your feet", tr="Mut-luy-san bi-li-yor-san a-yak-la vur", **_Y2),
+        "D2": dict(en="If you're hap-py and you know it stomp your feet", tr="Mut-luy-san bi-li-yor-san a-yak-la vur", **_Y4),
+        "A3": dict(en="If you're hap-py and you know it shout hoo-ray", tr="Mut-luy-san bi-li-yor-san ba-ğır ya-şa", **_Y1),
+        "B3": dict(en="If you're hap-py and you know it shout hoo-ray", tr="Mut-luy-san bi-li-yor-san ba-ğır ya-şa", **_Y2),
+        "D3": dict(en="If you're hap-py and you know it shout hoo-ray", tr="Mut-luy-san bi-li-yor-san ba-ğır ya-şa", **_Y4),
+    },
+    form=[
+        dict(name="Intro", mode="inst", lines=["A1"], style=dict(lead="glock", lead_gain=0.5, chords="strum", chord_gain=1.0, drums="none")),
+        dict(name="Verse 1a", lines=["A1", "B1"], style=_SING),
+        dict(name="Verse 1b", lines=["C0", "D1"], style=_SING),
+        dict(name="Verse 2a", lines=["A2", "B2"], style=_TOGETHER),
+        dict(name="Verse 2b", lines=["C0", "D2"], style=_TOGETHER),
+        dict(name="Dance a", mode="inst", lines=["A1", "B1"], style=_DANCE),
+        dict(name="Verse 3a", lines=["A3", "B3"], style=_TOGETHER),
+        dict(name="Verse 3b", lines=["C0", "D3"], style=_TOGETHER),
+        dict(name="Verse 4a", lines=["A1", "B1"], style=_TOGETHER),
+        dict(name="Verse 4b", lines=["C0", "D1"], style=_TOGETHER),
+        dict(name="Outro", mode="inst", lines=["D1"], post=4, style=dict(lead="glock", lead_gain=0.5, chords="pad", chord_gain=1.0, drums="none")),
+    ],
+    cover={lg: dict(bg="meadow_open", title=("IF YOU'RE HAPPY", "AND YOU KNOW IT") if lg == "en" else ("MUTLUYSAN", "ELLERİNİ ÇIRP"),
+                    size=100 if lg == "en" else 104, gap=104 if lg == "en" else 108,
+                    sub="Sing along with Bibi Buzz TV" if lg == "en" else "Bibi Buzz TV ile şarkı söyle", props=[],
+                    actors=[("pip", "pip", 210, 714, 1.45, 1, "cheer", {}), ("bibi", "bibi", 500, 706, 1.75, 1, "cheer", {}),
+                            ("mo", "mo", 790, 714, 1.45, -1, "cheer", {}), ("lila", "lila", 1070, 708, 1.6, -1, "cheer", {})], fx=[])
+           for lg in ("en", "tr")},
+)
+
+
+def _happy(s):
+    """If you're happy: the friends sing and hop; in the gap after every 'clap your hands' they all jump, with two claps / stomps / a cheer."""
+    S, en = s.sections, s.lang == "en"
+
+    def cast(sc, xs=(170, 450, 830, 1110), y=566, k=1.4):
+        for w, x, f, d in zip(FAMILY, xs, (1, 1, -1, -1), (-6, 4, 4, -6)):
+            sc.actor(w, w, x, y + d, k, face=f)
+
+    def actions(sec):
+        out = []
+        for it in sec["items"]:
+            sp = s.word_spans(sec, it)
+            if not sp:
+                continue
+            plain, a, b = sp[-1]
+            hit = next((v for k, v in HAPPY_ACT.items() if plain.endswith(k)), None)
+            if not hit:
+                continue
+            kind, big = hit
+            t1, t2 = b + 0.08, b + 0.08 + s.beat
+            out.append(("fx", "burst", 640, 260, {"at": t1, "dur": 1.5, "text": big, "color": {"clap": "#E2362F", "stomp": "#3E8EDE", "cheer": "#3DB54A"}[kind],
+                                                  "size": 0.85, "sfx": False}))
+            out += [("hop", w, {"at": t1}) for w in FAMILY]
+            if kind == "clap":
+                out += [("sfx", "pop", {"at": t1}), ("sfx", "pop", {"at": t2}), ("pose", "bibi", "cheer", {"at": t1})]
+            elif kind == "stomp":
+                out += [("sfx", "thud", {"at": t1, "gain": 0.7}), ("sfx", "thud", {"at": t2, "gain": 0.7})]
+            else:
+                out += [("sfx", "cheer", {"at": t1}), _fx("confetti", 0, 0, t1, 2.5)]
+        return out
+
+    sec = S[0]
+    sc = s.scene_for(0, "meadow_open", mood="title", drift=0.0, clouds=False)
+    cast(sc, y=612, k=1.15)
+    title = ("IF YOU'RE HAPPY", "AND YOU KNOW IT") if en else ("MUTLUYSAN", "ELLERİNİ ÇIRP")
+    sub = "Sing along with Bibi Buzz TV" if en else "Bibi Buzz TV ile şarkı söyle"
+    s.finish_scene(sc, dancers=ALL4, hop=1.0, hop_mode="wave", extra=[
+        ("fx", "title", 0, 0, {"at": 0.0, "dur": sec["dur"], "lines": title, "sub": sub, "top": 84, "size": 100 if en else 104, "gap": 106 if en else 108,
+                               "pill": 38, "sfx": False}),
+        _fx("sparkle", 640, 440, 0.4, sec["dur"], r=330), ("sfx", "tada", {"at": 0.0}), _fx("notes", 100, 520, 0.0, sec["dur"]), _fx("notes", 1180, 520, 0.8, sec["dur"])])
+
+    plan = [(1, "meadow_open", ("bibi", "bibi"), "wave"), (2, "meadow_open", ("bibi", ALL4), "wave"),
+            (3, "farm_open", (ALL4,), "all"), (4, "farm_open", (ALL4,), "all"),
+            (6, "river", (ALL4,), "all"), (7, "river", (ALL4,), "all"),
+            (8, "sunset", (ALL4,), "all"), (9, "sunset", (ALL4,), "all")]
+    dance = {5: "ballroom_day"}
+    for si, bg, singers, mode in sorted(plan + [(k, v, None, "dance") for k, v in dance.items()]):
+        sec = S[si]
+        if mode == "dance":
+            sc = s.scene_for(si, bg, drift=0.0, clouds=False)
+            cast(sc, y=562, k=1.45)
+            s.finish_scene(sc, dancers=ALL4, hop=1.0, hop_mode="all", side=40, extra=_bar_pumps(s, sec) + [
+                _fx("confetti", 0, 0, 0.0, sec["dur"]), ("sfx", "cheer", {"at": 0.0}), _fx("notes", 100, 520, 0.0, sec["dur"]), _fx("notes", 1180, 520, 0.8, sec["dur"])])
+            continue
+        sc = s.scene_for(si, bg, drift=0.03)
+        cast(sc)
+        s.finish_scene(sc, singers=singers, dancers=ALL4, hop=2.0, hop_mode=mode, cam=(640, 345, 1.06), lyrics_y=650, extra=actions(sec) + [
+            _fx("hearts", 640, 360, 0.5, sec["dur"])])
+
+    sec = S[10]
+    sc = s.scene_for(10, "meadow_open", drift=0.0)
+    cast(sc, y=606, k=1.1)
+    like, sub_t = 1.7, 3.0
+    caption = "Like and subscribe for more songs!" if en else "Daha fazla şarkı için beğen ve abone ol!"
+    s.finish_scene(sc, dancers=ALL4, hop=2.0, hop_mode="all", extra=[
+        _fx("confetti", 0, 0, sub_t, sec["dur"]), ("fx", "cta", 640, 215, {"at": 0.0, "dur": sec["dur"], "like": like, "sub": sub_t, "sfx": False}),
+        _fx("caption", 0, 0, 0.3, sec["dur"], text=caption), _fx("hearts", 300, 380, 1.0, sec["dur"]), _fx("hearts", 980, 380, 1.4, sec["dur"]),
+        ("sfx", "pop", {"at": 0.05}), ("sfx", "ding", {"at": like + 0.05}), ("sfx", "pop", {"at": like}),
+        ("sfx", "ding", {"at": sub_t + 0.05}), ("sfx", "pop", {"at": sub_t}), ("sfx", "sparkle", {"at": sub_t + 0.1})])
+
+
+SPECS = {"twinkle": TWINKLE, "oldmac": OLDMAC, "rainbowsheep": RAINBOWSHEEP, "rowboat": ROWBOAT, "lamb": LAMB, "headshoulders": HEADSHOULDERS, "happy": HAPPY}
+RECIPES = {"twinkle": _twinkle, "oldmac": _oldmac, "rainbowsheep": _rainbowsheep, "rowboat": _rowboat, "lamb": _lamb, "headshoulders": _headshoulders, "happy": _happy}
+QUEUE = ["twinkle", "oldmac", "rainbowsheep", "rowboat", "lamb", "headshoulders", "happy"]            # the order in which the songs come out (one a day: curriculum.py)
 
 
 def build(key, lang="en"):

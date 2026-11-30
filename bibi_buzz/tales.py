@@ -3028,9 +3028,198 @@ def boy_who_cried_wolf(lang="en"):
     return t
 
 
+# ================================================================================================ the wolf and the seven little goats
+# A gentle telling of the Grimm tale: the wolf gets into the house, but the little goats hide and nobody is eaten; the youngest hides in the big
+# clock, Mama comes home, and together they chase the sleepy wolf away. The seven kids wear the seven colours (count them and name the colours).
+SG_COL = [("k1", "#E2362F"), ("k2", "#F28C28"), ("k3", "#FFD21F"), ("k4", "#3DB54A"), ("k5", "#3E8EDE"), ("k6", "#8E5BD6"), ("k7", "#FF7FB5")]
+SG_X = [250, 360, 470, 580, 690, 800, 910]                                   # the kids side by side in the room
+SG_Y, SG_K, SG_MK = 652, 0.74, 1.0
+SG_MAMA = dict(fur="#FBF6EA", scarf="#C0398A", horns=0.9)
+SG_HOUSE = dict(wall="#FFF1D0", roof="#C0398A")
+SG_DOOR = (905, 606)
+
+
+def _sg_kid(i):
+    return dict(fur="#FBF6EA", scarf=SG_COL[i][1], horns=0.45)
+
+
+def _sg_kids(s, xs=SG_X, y=SG_Y, show=True, face=1):
+    for i, (kid, _) in enumerate(SG_COL):
+        s.actor(kid, "goat", xs[i], y + (i % 2) * 6, SG_K, face=face, show=show, **_sg_kid(i))
+
+
+def _sg_count(prefix_at=0.25, step=0.1, xs=SG_X, y=SG_Y):
+    """The numbers 1..7 pop up over the kids one after the other (as fractions of the line)."""
+    acts = []
+    for i, (kid, _) in enumerate(SG_COL):
+        at = "%d%%" % int(100 * (prefix_at + step * i))
+        acts += [("fx", "mark", xs[i], y - 150, {"at": at, "dur": 1.6, "text": str(i + 1)}), ("hop", kid, {"at": at})]
+    return acts
+
+
+def _sg_poses(pose, at=0.0):
+    return [("pose", kid, pose, {"at": at}) for kid, _ in SG_COL]
+
+
+def wolf_seven_goats(lang="en"):
+    t = Tale("tale-wolf-and-seven-little-goats", "The Wolf and the Seven Little Goats | Fairy Tale Story for Kids | Bibi Buzz TV",
+             "Knock, knock! Who is at the door? Watch the classic fairy tale of the Wolf and the Seven Little Goats: Mama Goat goes to the market and tells her seven little goats "
+             "never to open the door. The sneaky wolf tries a deep voice, then a soft voice, then white paws... Can the little goats stay safe? Count the seven little goats from "
+             "one to seven, name the colors of their scarves, and learn why we never open the door to strangers. A gentle, colorful animated story in simple English for toddlers "
+             "and preschoolers.",
+             TAGS + ["the wolf and the seven little goats", "wolf and seven goats", "seven little goats", "grimm fairy tales", "stranger danger for kids", "counting to seven",
+                     "learn colors", "do not open the door", "safety story for kids"],
+             {"nar": NAR, "mama": (ARIA, "-4%", "+0Hz"), "wolf": ("en-US-ChristopherNeural", "-10%", "-24Hz"), "wolfs": ("en-US-AndrewNeural", "-8%", "+40Hz"),
+              "k1": (ANA, "+2%", "+20Hz"), "k3": (ANA, "+4%", "+30Hz"), "k5": (ANA, "+0%", "+12Hz"), "k7": (ANA, "+6%", "+36Hz")}, lang=lang)
+    t.bubble_tint = {"mama": "#FBE3F1", "wolf": "#E8ECF6", "wolfs": "#E8ECF6", "k1": "#FFE0DE", "k3": "#FFF5C8", "k5": "#DDEBFF", "k7": "#FFE3F1"}
+    t.cover = dict(bg="meadow", title=("THE WOLF AND THE", "SEVEN LITTLE GOATS"), size=96, gap=100, props=[],
+                   actors=[("mama", "goat", 300, 714, 1.05, 1, "happy", SG_MAMA)] +
+                          [(kid, "goat", 460 + 70 * i, 724 + (i % 2) * 6, 0.62, 1, "cheer", _sg_kid(i)) for i, (kid, _) in enumerate(SG_COL[:5])] +
+                          [("wolf", "wolf", 1110, 716, 1.05, -1, "sly", WOLF)])
+    _intro(t, ("THE WOLF AND THE", "SEVEN LITTLE GOATS"), "Today's story is... The Wolf and the Seven Little Goats!")
+
+    # ---------------------------------------------------------------- 1 seven little goats
+    s = t.scene("Seven little goats", "room", mood="happy", title="Seven little goats")
+    s.actor("mama", "goat", 1090, 646, SG_MK, face=-1, **SG_MAMA)
+    _sg_kids(s)
+    s.nar("Once upon a time, a mama goat lived in a cozy little house, with her seven little goats.", ("pose", "mama", "happy"), *_sg_poses("happy"),
+          ("fx", "hearts", "mama", 0, {"at": "50%", "dur": 3.0}))
+    s.nar("Let us count them together! One, two, three, four, five, six, seven!", *_sg_count(0.3, 0.095))
+    s.nar("Every little goat had a scarf of a different color. Red, orange, yellow, green, blue, purple, and pink!",
+          *[("hop", kid, {"at": "%d%%" % (42 + 8 * i)}) for i, (kid, _) in enumerate(SG_COL)], ("fx", "sparkle", 580, 520, {"at": "40%", "dur": 4.0, "r": 380}))
+    s.say("k1", "We love you, Mama!", *_sg_poses("cheer"), ("pose", "mama", "cheer"), ("fx", "hearts", 580, 470, {"at": "30%", "dur": 3.0}), tail=0.5)
+
+    # ---------------------------------------------------------------- 2 mama goes to the market
+    s = t.scene("Mama goes to the market", "room", mood="calm", title="Mama goes to the market")
+    s.actor("mama", "goat", 1090, 646, SG_MK, face=-1, **SG_MAMA)
+    _sg_kids(s)
+    s.say("mama", "My dears, I am going to the market, to buy some food.", ("pose", "mama", "talk"), *_sg_poses("idle"))
+    s.say("mama", "Do not open the door to anyone! The big gray wolf may come.", ("pose", "mama", "think"), *_sg_poses("surprised", 0.6))
+    s.say("mama", "The wolf has a deep, rough voice, and gray paws. Remember!", ("pose", "mama", "talk"))
+    s.say("k5", "We will not open the door, Mama!", *_sg_poses("cheer"), ("hop", "k5", {"at": "30%"}))
+    s.say("mama", "Good little goats! Bye bye!", ("pose", "mama", "wave"), *_sg_poses("idle"))
+    s.nar("And Mama Goat went off to the market.", ("walk", "mama", 1500, 646, {"fit": True, "pose": "walk"}), *_sg_poses("wave"), tail=0.6)
+
+    # ---------------------------------------------------------------- 3 knock, knock: a deep voice
+    s = t.scene("Knock, knock!", "meadow", mood="sneaky", title="Knock, knock!")
+    s.prop("home", "cottage", 900, 566, 1.05, **SG_HOUSE)
+    s.actor("wolf", "wolf", -250, 620, 0.92, face=1, **WOLF)
+    for kid, _ in SG_COL:
+        s.actor(kid, "goat", SG_DOOR[0], SG_DOOR[1], SG_K, face=-1, show=False, **_sg_kid(0))
+    s.nar("Soon, the big gray wolf came to the little house.", ("walk", "wolf", 760, 620, {"fit": True, "pose": "walk"}), ("pose", "wolf", "sly", {"at": "85%"}))
+    s.nar("Knock, knock, knock!", ("sfx", "knock", {"at": 0.15}), ("pose", "wolf", "knock"))
+    s.say("wolf", "Open the door, my children! It is your mama!", ("pose", "wolf", "sly"))
+    s.say("k1", "No! You are not our mama! Our mama has a soft, sweet voice!", ("pose", "wolf", "surprised"), ("fx", "mark", "wolf", 0, {"at": "40%", "dur": 1.8, "text": "!"}))
+    s.say("k3", "Your voice is deep and rough. Go away, wolf!", ("pose", "wolf", "angry"))
+    s.nar("The wolf stamped his feet, and off he went.", ("pose", "wolf", "angry"), ("walk", "wolf", -250, 620, {"at": "35%", "speed": 300}), tail=0.5)
+
+    # ---------------------------------------------------------------- 4 a sweet, soft voice
+    s = t.scene("A sweet, soft voice", "forest", mood="sneaky", title="A sweet, soft voice")
+    s.actor("wolf", "wolf", 1500, 640, 0.95, face=-1, **WOLF)
+    s.nar("The wolf ran into the forest, and he thought and thought.", ("walk", "wolf", 640, 640, {"fit": True}), ("pose", "wolf", "think", {"at": -1.0}))
+    s.say("wolf", "Hmm... I need a soft, sweet voice, just like Mama Goat.", ("pose", "wolf", "think"))
+    s.nar("So he ate a big spoonful of sweet honey. Gulp! And his voice became soft and sweet.", ("pose", "wolf", "eat", {"at": "20%"}), ("sfx", "gulp", {"at": "45%"}),
+          ("fx", "sparkle", "wolf", 0, {"at": "55%", "dur": 3.0, "r": 140}), ("pose", "wolf", "happy", {"at": "60%"}))
+    s.say("wolf", "La, la, la! Now I sound just like Mama! Hee, hee!", ("pose", "wolf", "laugh"), ("hop", "wolf", {"at": "40%"}), voice="wolfs", tail=0.5)
+
+    # ---------------------------------------------------------------- 5 show us your paws
+    s = t.scene("Show us your paws", "meadow", mood="sneaky", title="Show us your paws!")
+    s.prop("home", "cottage", 900, 566, 1.05, **SG_HOUSE)
+    s.actor("wolf", "wolf", -250, 620, 0.92, face=1, **WOLF)
+    s.nar("Back he came to the little house. Knock, knock, knock!", ("walk", "wolf", 760, 620, {"fit": True}), ("sfx", "knock", {"at": -1.2}), ("pose", "wolf", "knock", {"at": -1.2}))
+    s.say("wolf", "Open the door, my children! It is your mama!", ("pose", "wolf", "sly"), voice="wolfs")
+    s.say("k5", "Your voice is soft... but show us your paw first!", ("pose", "wolf", "think"))
+    s.nar("The wolf put his paw on the window. It was gray!", ("pose", "wolf", "wave"), ("fx", "mark", 820, 330, {"at": "70%", "dur": 1.8, "text": "!"}))
+    s.say("k7", "Gray paws! You are not our mama! Go away, wolf!", ("pose", "wolf", "angry"))
+    s.nar("Grr! The wolf was very cross, and off he went again.", ("pose", "wolf", "angry"), ("walk", "wolf", -250, 620, {"at": "40%", "speed": 300}), tail=0.5)
+
+    # ---------------------------------------------------------------- 6 white paws
+    s = t.scene("White paws", "meadow_open", mood="sneaky", title="White paws")
+    s.actor("wolf", "wolf", 1500, 640, 0.95, face=-1, **WOLF)
+    s.nar("The wolf went to the mill, and he dipped his paws in white flour. Poof!", ("walk", "wolf", 640, 640, {"fit": True}), ("pose", "wolf", "sly", {"at": -1.4}),
+          ("fx", "poof", "wolf", 0, {"at": -0.9, "dur": 1.4}))
+    s.say("wolf", "Hee, hee, hee! Now my paws are white, just like Mama's!", ("pose", "wolf", "laugh"), ("fx", "sparkle", "wolf", 0, {"at": "30%", "dur": 2.6, "r": 120}), voice="wolfs", tail=0.5)
+
+    # ---------------------------------------------------------------- 7 the door opens
+    s = t.scene("The door opens", "meadow", mood="tense", title="The door opens")
+    s.prop("home", "cottage", 900, 566, 1.05, **SG_HOUSE)
+    s.actor("wolf", "wolf", -250, 620, 0.92, face=1, **WOLF)
+    s.nar("For the third time: knock, knock, knock!", ("walk", "wolf", 760, 620, {"fit": True}), ("sfx", "knock", {"at": -1.0}), ("pose", "wolf", "knock", {"at": -1.0}))
+    s.say("wolf", "Open the door, my children! It is your mama! Look at my white paws!", ("pose", "wolf", "wave"), voice="wolfs")
+    s.say("k1", "A soft voice, and white paws! It is Mama!", ("pose", "wolf", "sly"))
+    s.nar("And the little goats opened the door. But it was not Mama. It was the wolf!", ("set", "home", "door", 1.0, {"at": "35%", "dur": 1.0}),
+          ("fx", "mark", 900, 330, {"at": "70%", "dur": 2.0, "text": "!"}), ("walk", "wolf", SG_DOOR[0] - 10, SG_DOOR[1], {"at": "78%", "speed": 220}),
+          ("hide", "wolf", {"at": -0.3}), tail=0.4)
+
+    # ---------------------------------------------------------------- 8 hide, little goats
+    s = t.scene("Hide, little goats!", "room", mood="chase", title="Hide, little goats!")
+    s.prop("bed", "bed", 330, 650, 1.0, size="big").prop("wd", "wardrobe", 760, 640, 1.0, door=0.0).prop("clk", "clock", 1090, 650, 0.95, h=3.0, mn=0.0)
+    _sg_kids(s, xs=[300, 400, 500, 600, 700, 800, 900])
+    s.actor("wolf", "wolf", -250, 640, 0.95, face=1, **WOLF)
+    s.nar("Oh no! The little goats ran to hide, as fast as they could!", *_sg_poses("scared"), ("fx", "mark", 600, 470, {"at": "15%", "dur": 1.8, "text": "!"}))
+    s.nar("Under the bed, inside the wardrobe, behind the curtains... and the littlest goat hid inside the big clock!",
+          ("set", "wd", "door", 1.0, {"at": "20%", "dur": 0.6}),
+          *[("walk", kid, x, SG_Y, {"at": "%d%%" % (5 + 9 * i), "speed": 420, "pose": "run"}) for i, (kid, x) in enumerate(zip([c[0] for c in SG_COL[:6]], (330, 330, 760, 760, 560, 1180)))],
+          *[("hide", kid, {"at": "%d%%" % (12 + 9 * i)}) for i, (kid, _) in enumerate(SG_COL[:6])],
+          ("set", "wd", "door", 0.0, {"at": "72%", "dur": 0.5}),
+          ("walk", "k7", 1090, SG_Y, {"at": "78%", "speed": 420, "pose": "run"}), ("hide", "k7", {"at": "90%"}), ("fx", "sparkle", 1090, 420, {"at": "90%", "dur": 1.6, "r": 90}))
+    s.say("wolf", "Where are you, little goats? I will find you!", ("walk", "wolf", 560, 640, {"at": 0.0, "speed": 260}), ("pose", "wolf", "sly"))
+    s.nar("He looked under the bed. Nobody! He looked in the wardrobe. Nobody!", ("walk", "wolf", 380, 640, {"at": 0.2, "speed": 260}), ("pose", "wolf", "think", {"at": "35%"}),
+          ("walk", "wolf", 700, 640, {"at": "55%", "speed": 260}), ("pose", "wolf", "shrug", {"at": "88%"}))
+    s.nar("He looked everywhere, but he could not find a single goat!", ("pose", "wolf", "angry"), ("fx", "dizzy", "wolf", 0, {"at": "40%", "dur": 2.4}))
+    s.say("wolf", "Yawn... I am so tired. I will have a little nap outside.", ("pose", "wolf", "tired"), ("sfx", "yawn", {"at": 0.1}),
+          ("walk", "wolf", -250, 640, {"at": "60%", "speed": 200, "pose": "walk"}), tail=0.5)
+
+    # ---------------------------------------------------------------- 9 mama comes home
+    s = t.scene("Mama comes home", "meadow", mood="calm", title="Mama comes home")
+    s.prop("home", "cottage", 900, 566, 1.05, door=1.0, **SG_HOUSE)
+    s.prop("tree", "bigtree", 260, 610, 0.9)
+    s.actor("wolf", "wolf", 330, 650, 0.92, face=1, **WOLF)
+    s.actor("mama", "goat", -200, 640, SG_MK, face=1, **SG_MAMA)
+    _sg_kids(s, xs=[SG_DOOR[0]] * 7, y=SG_DOOR[1], show=False, face=-1)
+    s.wait(0.2, ("pose", "wolf", "nap"), ("fx", "zzz", "wolf", 0, {"at": 0.0, "dur": 30.0}))
+    s.nar("Soon, Mama Goat came home from the market.", ("walk", "mama", 720, 640, {"fit": True, "pose": "walk"}), ("sfx", "snore", {"at": 0.4, "gain": 0.4}))
+    s.say("mama", "Oh no! The door is open! Where are my little goats?", ("pose", "mama", "scared"), ("fx", "mark", "mama", 0, {"at": "30%", "dur": 1.8, "text": "!"}))
+    s.say("k7", "Mama! Mama! I hid inside the big clock!", ("show", "k7", {"at": 0.0}), ("walk", "k7", 800, 640, {"at": 0.1, "speed": 260, "pose": "run"}), ("pose", "mama", "happy", {"at": "50%"}))
+    s.nar("One by one, all the little goats came out. Let us count them: one, two, three, four, five, six, seven!",
+          *[a for i, (kid, _) in enumerate(SG_COL[:6]) for a in (("show", kid, {"at": "%d%%" % (36 + 9 * i)}),
+                                                                   ("walk", kid, 860 + 50 * i if i < 3 else 560 - 50 * (i - 3), 640 + (i % 2) * 6, {"at": "%d%%" % (36 + 9 * i), "speed": 300, "pose": "run"}),
+                                                                   ("fx", "mark", 880, 330, {"at": "%d%%" % (36 + 9 * i), "dur": 1.0, "text": str(i + 1)}))],
+          ("fx", "mark", 800, 330, {"at": "92%", "dur": 1.4, "text": "7"}), ("hop", "k7", {"at": "92%"}))
+    s.say("mama", "My dear little goats! You are all safe!", ("pose", "mama", "cheer"), *_sg_poses("cheer"), ("fx", "hearts", "mama", 0, {"at": "20%", "dur": 3.4}), tail=0.5)
+
+    # ---------------------------------------------------------------- 10 run away, wolf
+    s = t.scene("Go away, wolf!", "meadow", mood="triumph", title="Go away, wolf!")
+    s.prop("home", "cottage", 900, 566, 1.05, **SG_HOUSE)
+    s.prop("tree", "bigtree", 260, 610, 0.9)
+    s.actor("wolf", "wolf", 330, 650, 0.92, face=1, **WOLF)
+    s.actor("mama", "goat", 720, 640, SG_MK, face=-1, **SG_MAMA)
+    _sg_kids(s, xs=[860, 910, 960, 560, 510, 460, 800], y=640, face=-1)
+    s.wait(0.2, ("pose", "wolf", "nap"), ("fx", "zzz", "wolf", 0, {"at": 0.0, "dur": 6.0}))
+    s.say("mama", "Quick, little goats! Let us make a big, big noise!", ("pose", "mama", "proud"))
+    s.nar("The goats stamped their feet, and clapped, and shouted all together:", *_sg_poses("cheer"),
+          *[("hop", kid, {"at": "%d%%" % (25 + 9 * i)}) for i, (kid, _) in enumerate(SG_COL)], ("sfx", "thud", {"at": "40%", "gain": 0.6}), ("sfx", "thud", {"at": "70%", "gain": 0.6}))
+    s.say("k1", "Go away, wolf! Baa! Baa! Baa!", *_sg_poses("cheer"), ("fx", "burst", 700, 300, {"at": 0.2, "dur": 1.8, "text": "BAA!", "color": "#C0398A"}),
+          ("pose", "wolf", "surprised", {"at": "40%"}), ("fx", "mark", "wolf", 0, {"at": "40%", "dur": 1.6, "text": "!"}))
+    s.nar("The wolf woke up with a jump! He was so scared that he ran far, far away into the forest, and he never came back!",
+          ("pose", "wolf", "scared"), ("hop", "wolf", {"at": 0.1}), ("walk", "wolf", -300, 650, {"at": "25%", "speed": 420, "pose": "run"}), ("fx", "dust", "wolf", 0, {"at": "25%", "dur": 1.2}),
+          ("pose", "mama", "cheer", {"at": "70%"}), ("fx", "confetti", 0, 0, {"at": "75%", "dur": 4.0}), tail=0.6)
+
+    # ---------------------------------------------------------------- 11 safe at home
+    s = t.scene("Safe at home", "room_night", mood="calm", title="Safe at home")
+    s.actor("mama", "goat", 1090, 646, SG_MK, face=-1, **SG_MAMA)
+    _sg_kids(s)
+    s.nar("That night, Mama Goat and her seven little goats were safe and cozy at home.", ("pose", "mama", "happy"), *_sg_poses("happy"), ("fx", "hearts", 640, 450, {"at": "40%", "dur": 3.2}))
+    s.say("mama", "Remember, my dears: never open the door to strangers!", ("pose", "mama", "talk"))
+    s.say("k5", "We will remember, Mama! We love you!", *_sg_poses("cheer"), ("pose", "mama", "cheer"), ("fx", "hearts", "mama", 0, {"at": "30%", "dur": 3.0}), tail=0.6)
+
+    _outro(t, "Remember, little ones: never open the door to strangers, and always listen to Mama and Papa.", caption="Never open the door to strangers!")
+    return t
+
+
 TALES = {"three-little-pigs": three_little_pigs, "tortoise-and-hare": tortoise_and_hare, "goldilocks": goldilocks,
          "red-riding-hood": red_riding_hood, "gingerbread-man": gingerbread_man, "three-billy-goats": three_billy_goats,
-         "enormous-turnip": enormous_turnip, "stone-soup": stone_soup, "magic-porridge-pot": magic_porridge_pot, "cinderella": cinderella, "snow-white": snow_white, "elves-and-shoemaker": elves_shoemaker, "princess-and-pea": princess_pea, "little-red-hen": little_red_hen, "lion-and-mouse": lion_and_mouse, "boy-who-cried-wolf": boy_who_cried_wolf}
+         "enormous-turnip": enormous_turnip, "stone-soup": stone_soup, "magic-porridge-pot": magic_porridge_pot, "cinderella": cinderella, "snow-white": snow_white, "elves-and-shoemaker": elves_shoemaker, "princess-and-pea": princess_pea, "little-red-hen": little_red_hen, "lion-and-mouse": lion_and_mouse, "boy-who-cried-wolf": boy_who_cried_wolf, "wolf-seven-goats": wolf_seven_goats}
 
 
 # ================================================================================================ voice casting
@@ -3111,6 +3300,7 @@ CASTING = {    # tale: {character id of the tale: type, or (type, pitch offset i
     "little-red-hen": {"hen": "hen", "pig": "pig", "goat": "goat_mid", "hare": "hare"},
     "lion-and-mouse": {"lion": "lion", "mouse": "tiny", "fox": "fox", "hare": "hare", "bear": "bear"},
     "boy-who-cried-wolf": {"boy": "boy", "farmer": "grandpa", "granny": "granny", "mum": "woman"},
+    "wolf-seven-goats": {"mama": "woman", "wolf": "wolf", "wolfs": "fakegranny", "k1": ("goat_little", 0), "k3": ("tiny", -12), "k5": ("goat_little", 12), "k7": "tiny"},
 }
 
 

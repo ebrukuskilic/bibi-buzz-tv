@@ -68,7 +68,7 @@ def weekly_day(day, manifest, out_dir, ffmpeg, failures):
             continue
         for v in m.get("videos", []):
             p = os.path.join(root, d, v["file"])
-            if (v["id"].endswith("-C1") or (v["id"].endswith("-M1") and v.get("lang", "en") == "en")) and os.path.exists(p) and not v.get("parts"):
+            if v["id"].endswith("-C1") and os.path.exists(p) and not v.get("parts"):    # (30 Nov 2026) the English song is inside the compilation now
                 entries.append(dict(v, path=p))
     if sum(float(e.get("duration") or 0) for e in entries) < 20 * 60:
         failures.append((f"d{day:03d}-W1", "not enough videos for the long video of the week"))
@@ -103,6 +103,7 @@ def compile_day(day, manifest, out_dir, ffmpeg, failures):
         return
     lessons = [p for p in manifest["parts"] if os.path.exists(os.path.join(out_dir, p["file"]))]
     tale = []                       # (30 Nov 2026) the channel owner wants the learning videos apart from the fairy tales: no tale in the compilation
+    tale += [v for v in keep if v["id"].endswith("-M1") and v.get("lang", "en") == "en" and os.path.exists(os.path.join(out_dir, v["file"]))]  # the English song (learning, not a tale)
     if len(lessons) < 2:
         failures.append((f"d{day:03d}-C1", "not enough lessons for the compilation"))
         return

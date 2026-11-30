@@ -95,7 +95,9 @@ def cta_segs(rng):
 
 def card_seg(cat_key, item, ring, chapter=None):
     word, code, extra, sound = item
-    cues = [Cue(Cap(word) + "!", "reveal", cap=""), Cue(sentence(cat_key, word), "say")]
+    cues = [Cue(Cap(word) + "!", "reveal", cap=""), Cue(sentence(cat_key, word), "say"),
+            # (30 Nov 2026) Ms Rachel style: ask, pause so the child can answer, then praise; repetition and pauses are what the top channels do
+            Cue("Can you say " + word + "?", "say"), Cue("", "think", cap="Your turn!", min_beats=3), Cue(Cap(word) + "! Great job!", "say")]
     if extra:
         cues.append(Cue(extra, "fact"))
     if sound:
